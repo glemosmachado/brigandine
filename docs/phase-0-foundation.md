@@ -1,0 +1,235 @@
+# Phase 0: Foundation (Canary 3.x, disable-first) — repo-verified
+
+**Goal:** turn this specific running Canary global into an empty, stable world
+without ever losing a bootable server.
+
+**Build facts this doc is written against:**
+- Canary 3.x (opentibiabr), prebuilt `canary.exe` + full `src/` present.
+- `dataPackDirectory = "data-otservbr-global"`, `coreDirectory = "data"`.
+- TWO datapacks load at once: `data/` and `data-otservbr-global/`.
+- `data-canary/` (20 MB) is NOT loaded while dataPackDirectory points at the
+  global pack. Ignore it entirely.
+- DB creds already set: `config.lua:417` — otserv / root / blank. XAMPP sits
+  next to the server folder (needed for the AAC website + DB).
+
+**Prime rule:** one change, one restart, one commit. Boots clean, commit.
+
+**Terminology correction up front:** "zero errors" is NOT achievable. With no
+monsters, `loadBoostedCreature` and `loadBoostedBoss` log warnings every boot.
+They return cleanly and break nothing. The real bar is **"zero errors,
+known-benign warnings only."**
+
+---
+
+## 0.0 Safety net
+
+- [ ] `git init` (git 2.55 available; not yet a repo). Commit vanilla.
+- [ ] `.gitignore` already excludes `build/` (5.7 GB), `*.pdb`, `*.exe`, so the
+      vanilla commit is ~45 MB. Good.
+- [ ] **GAP TO FIX:** `.gitignore:378` ignores
+      `data-otservbr-global/world/otservbr.otbm`. Step 0.6 removes the global
+      map, and Git won't be tracking it. Either un-ignore it now, or keep a
+      manual copy outside the repo. Decide before 0.6.
+- [ ] Copy the full datapack to `_reference/` outside the repo. Lookup copy.
+- [ ] Confirm vanilla boots and you can log in. Baseline proven.
+
+**Commit:** `chore: vanilla baseline`
+
+---
+
+## 0.1 Disable interlocked systems (config.lua) — CORRECTED KEY LIST
+
+Verified against `src/config/config_enums.hpp`. Only these keys actually exist:
+
+- [ ] Prey: `preySystemEnabled = false` (config.lua:121)
+- [ ] Hazard: `toogleHazardSystem = false` (SIC — misspelled in Canary itself,
+      config.lua:197). Copy the typo exactly.
+- [ ] Rewards: `rewardChestCollectEnabled = false`, `toggleReceiveReward = false`
+- [ ] Legacy raids: `disableLegacyRaids = true` (config.lua:469). This switches
+      off the XML raids only. The Lua raids are handled in 0.2.
+
+**Systems with NO config toggle (do not invent keys):**
+
+- [ ] Forge: no `toggleForge`. Engine-level. Starve it instead (no dust/sliver
+      loot once monsters are gone). Real off-switch only via `src/` patch.
+- [ ] Market: no toggle. Starve it (no depot access) or patch `src/`.
+- [ ] Bestiary/Bosstiary: no toggle. Self-neutralizes once monsters are gone.
+- [ ] Charms: no config key. Logic lives in
+      `data/scripts/systems/bestiary_charms.lua` (disable the file in 0.4).
+- [ ] Imbuements: no master toggle. The real off switch is reducing
+      `data/XML/imbuements.xml` to an empty root element:
+      `<?xml version="1.0" encoding="UTF-8"?>` then `<imbuements/>`.
+      **Never leave it 0 bytes** — that fails to parse and
+      `canary_server.cpp:392` stops the boot.
+
+**Familiars: LEAVE ON** (possible companion base later). See the 0.5 caveat.
+
+**Commit:** `chore: disable available side-systems`
+
+> Forge and Market have no clean off switch. Accept starving them for now.
+> `src/` and `build/` are both present, so a recompile is available later if
+> starving proves insufficient. Not now.
+
+---
+
+## 0.2 Empty the world (spawns)
+
+- [ ] Reduce `world/otservbr-monster.xml` to a valid empty root:
+      `<?xml version="1.0"?>` then `<monsters/>`. A 0-byte file does not stop
+      the boot, but logs an error every time and fails the 0.7 bar.
+- [ ] `toggleMapCustom = true`, so custom spawns load too.
+      `world/custom/otservbr-custom-monster.xml` is already `<monsters />` in
+      this repo: confirm, no edit needed.
+- [ ] `disableLegacyRaids = true` already set in 0.1 (XML raids only).
+- [ ] **Lua raids:** move `data-otservbr-global/scripts/raids/` (21 files) out
+      of `scripts/`. `data/scripts/globalevents/raids.lua` rolls them on a
+      timer, so they can spawn monsters even with empty spawn XMLs. Renaming
+      the folder in place does nothing: the loader is recursive.
+- [ ] **Keep the `monster/` folder itself.** `canary_server.cpp:413` throws
+      FailedToInitializeCanary on a missing folder. Empty is fine, deleted is a
+      hard boot failure.
+- [ ] Boot. Map should be lifeless.
+
+**Commit:** `chore: empty spawns`
+
+---
+
+## 0.3 Neutralize NPCs
+
+- [ ] Reduce BOTH `world/otservbr-npc.xml` and
+      `world/custom/otservbr-custom-npc.xml` (this one has real NPCs in it) to
+      `<?xml version="1.0"?>` then `<npcs/>`. Not 0 bytes.
+- [ ] **Keep the `npc/` folder** (`canary_server.cpp:414`, same missing-folder
+      boot failure rule).
+- [ ] Boot. No NPCs.
+
+**Commit:** `chore: remove npc spawns`
+
+---
+
+## 0.4 Strip scripts — use Canary's built-in disable
+
+- [ ] Canary skips any file whose name starts with `#` and logs it as
+      `[disabled]` (`scripts.cpp:107-116`). Rename in place. Reversible, and the
+      file stays next to its siblings.
+- [ ] **Per-file only.** `file.front()` is checked, so renaming a FOLDER to
+      `#quests` does nothing. Folders still have to be moved out.
+- [ ] Disable the 971 quest scripts (move the folder; `#` won't work on it).
+- [ ] Disable stock spells (174 in `data/`). You are building milestone-driven
+      abilities, so stock spells go, with the one exception below.
+- [ ] **KEEP `data/scripts/spells/familiar/`** (4 summon spells). Without them
+      familiars cannot be summoned. Also keep
+      `data-otservbr-global/monster/familiars/`, which defines the creatures
+      they summon. Casting needs level 200 and a premium account.
+- [ ] Disable `data/scripts/systems/bestiary_charms.lua` (the charms off-switch).
+- [ ] **DO NOT blanket-strip talkactions.** `/reload` and `/goto` live there and
+      you need them. Disable selectively.
+- [ ] Boot in batches, read the console after each.
+
+**Commit:** `chore: disable stock quests spells and charms`
+
+---
+
+## 0.5 Vocations reset
+
+- [ ] Collapse to a single placeholder vocation. **Keep id 0 "None."** Loader is
+      tolerant.
+- [ ] **Familiars:** give the placeholder one of the ids that
+      `data/XML/familiars.xml` already references (1–8, e.g. 4) and leave that
+      file untouched. Its entries for that id remain as the companion base.
+      Entries for removed ids are inert: the loader only checks that the id is
+      in range, not that the vocation exists.
+- [ ] **Keep the placeholder's stock name and `baseid`** (e.g. id 4, baseid 4,
+      "Knight"). The summon spell matches vocations by name, and the familiar is
+      picked by base id (`data/libs/systems/familiar.lua`). If you rename it,
+      update `spell:vocation(...)` in the matching familiar spell.
+- [ ] **Character creation is OUTSIDE this repo.** Canary has no in-server
+      creation path; it's the AAC on XAMPP plus the `players` table. So the
+      placeholder vocation must exist in BOTH the vocation XML and the website/DB.
+- [ ] Confirm a character on the placeholder vocation logs in.
+
+**Commit:** `chore: placeholder vocation`
+
+> Never touch items.xml. Loaded fatally at `canary_server.cpp:395`. (This build
+> has no items.otb.)
+
+---
+
+## 0.6 Blank map — REWRITTEN (the original step was wrong)
+
+There is NO temple/spawn key in config.lua. The enum only has `MAP_NAME`,
+`MAP_AUTHOR`, `MAP_DOWNLOAD_URL`, `TOGGLE_MAP_CUSTOM`, `TOGGLE_DOWNLOAD_MAP`.
+
+- [ ] **CRITICAL FIRST:** set `toggleDownloadMap = false`. Per `map.cpp:35`, if
+      the OTBM named by `mapName` is missing and this toggle is on, Canary
+      curl-downloads the 183 MB `otservbr.otbm` from GitHub at boot. Delete the
+      map with this on and it silently returns.
+- [ ] Set `toggleMapCustom = false` (config.lua:405). Otherwise every `.otbm` in
+      `world/custom/` (currently the 1.3 MB `otservbr-custom.otbm`) still loads
+      alongside your blank map (`canary_server.cpp:204`).
+- [ ] Temple/spawn position lives in the **OTBM town list**, set in RME, not in
+      config. Each player's `town_id` lives in the **DB**.
+- [ ] Build a small test map in RME (see gate below), set a town on a tile,
+      point `mapName` at it, set player town accordingly in the DB.
+- [ ] **Companion XMLs:** the OTBM header names its own monster, npc, house and
+      zone files, resolved in the same folder as the `.otbm`
+      (`iomap.cpp:92-108`). The stock map names `otservbr-*.xml`; a new map
+      names whatever RME wrote into it, so check what appears on save. Keep
+      those files in `world/` beside the new map, each with a valid empty root
+      (`<monsters/>`, `<npcs/>`, `<houses/>`, `<zones/>`). A missing file logs
+      an error on every boot.
+- [ ] If the header omits a name, Canary falls back to `<mapName>-monster.xml`
+      (etc.) with NO folder prefix, so it looks in the server's working
+      directory, not `world/` (`iomap.hpp:32-90`).
+- [ ] Boot. Fresh character spawns on your tile.
+
+> **Effort gate:** 0.6 depends on getting RME running against Canary 14.02
+> assets. That's its own chore, outside this repo, and it's the slow part of
+> Phase 0. Everything above (0.0–0.5) is one to two evenings. Budget 0.6
+> separately.
+
+**Commit:** `feat: blank test map`
+
+---
+
+## 0.7 Pass criteria (reworded to be achievable)
+
+- [ ] Server boots with **zero errors, known-benign warnings only** (the boosted
+      creature/boss warnings are expected with no monsters and are fine).
+- [ ] You log in onto a blank map.
+- [ ] No monsters, no NPCs, quests/spells/charms disabled.
+- [ ] Placeholder vocation works; character creation works via AAC.
+- [ ] Every step is a commit.
+
+**Final commit:** `feat: clean slate (phase 0 complete)`
+
+---
+
+## 0.8 Delete pass (optional, later) — audit confirmed correct
+
+Only after the world is empty and stable, physically delete the dormant files.
+Boot after each batch. Disabled state already proved the content inert, so any
+break is a stale reference, easy to find.
+
+---
+
+## Do NOT touch (audit confirmed fatal if removed)
+
+- `items.xml` — `canary_server.cpp:395`, fatal. (No `items.otb` in this build.)
+- `appearances.dat` (client assets) — `canary_server.cpp:385`, fatal.
+- `data/scripts/lib` — loads before everything else.
+- `monster/` and `npc/` FOLDERS — must exist even when empty
+  (`canary_server.cpp:413-414`).
+- `imbuements.xml` / `familiars.xml` as FILES — must exist and parse. An empty
+  root element is valid; a 0-byte file stops the boot.
+- The compiled `canary.exe`. It works. Do not recompile unless Forge/Market
+  starving proves insufficient.
+
+---
+
+## Known unresolved (decide as you go)
+
+1. **Forge + Market** have no clean off switch. Default plan: starve them.
+   Escalation path: patch `src/` and recompile (both are present).
+2. **RME against 14.02 assets** for 0.6 is an external setup chore. Not blocking
+   0.0–0.5.
