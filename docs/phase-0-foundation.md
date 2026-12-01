@@ -52,22 +52,22 @@ known-benign warnings only."**
 
 Verified against `src/config/config_enums.hpp`. Only these keys actually exist:
 
-- [ ] Prey: `preySystemEnabled = false` (config.lua:121)
-- [ ] Hazard: `toogleHazardSystem = false` (SIC — misspelled in Canary itself,
+- [x] Prey: `preySystemEnabled = false` (config.lua:121)
+- [x] Hazard: `toogleHazardSystem = false` (SIC — misspelled in Canary itself,
       config.lua:197). Copy the typo exactly.
-- [ ] Rewards: `rewardChestCollectEnabled = false`, `toggleReceiveReward = false`
-- [ ] Legacy raids: `disableLegacyRaids = true` (config.lua:469). This switches
+- [x] Rewards: `rewardChestCollectEnabled = false`, `toggleReceiveReward = false`
+- [x] Legacy raids: `disableLegacyRaids = true` (config.lua:469). This switches
       off the XML raids only. The Lua raids are handled in 0.2.
 
 **Systems with NO config toggle (do not invent keys):**
 
-- [ ] Forge: no `toggleForge`. Engine-level. Starve it instead (no dust/sliver
+- [x] Forge: no `toggleForge`. Engine-level. Starve it instead (no dust/sliver
       loot once monsters are gone). Real off-switch only via `src/` patch.
-- [ ] Market: no toggle. Starve it (no depot access) or patch `src/`.
-- [ ] Bestiary/Bosstiary: no toggle. Self-neutralizes once monsters are gone.
-- [ ] Charms: no config key. Logic lives in
+- [x] Market: no toggle. Starve it (no depot access) or patch `src/`.
+- [x] Bestiary/Bosstiary: no toggle. Self-neutralizes once monsters are gone.
+- [x] Charms: no config key. Logic lives in
       `data/scripts/systems/bestiary_charms.lua` (disable the file in 0.4).
-- [ ] Imbuements: no master toggle. The real off switch is reducing
+- [x] Imbuements: no master toggle. The real off switch is reducing
       `data/XML/imbuements.xml` to an empty root element:
       `<?xml version="1.0" encoding="UTF-8"?>` then `<imbuements/>`.
       **Never leave it 0 bytes** — that fails to parse and

@@ -118,7 +118,7 @@ augmentStrongImpactPercent = 10
 -- NOTE: preyBonusRerollPrice: Price to manually reroll bonus type and to enable automatic reroll.
 -- NOTE: preyBonusTime: Time in seconds that players will have of prey bonus.
 -- NOTE: preyFreeRerollTime: Time in seconds that players will have to wait to get a new free prey list.
-preySystemEnabled = true
+preySystemEnabled = false
 preyFreeThirdSlot = true
 preyRerollPricePerLevel = 200
 preySelectListPrice = 5
@@ -194,7 +194,7 @@ boostedBossLootBonus = 250
 boostedBossKillBonus = 3
 
 -- Hazard system
-toogleHazardSystem = true
+toogleHazardSystem = false
 hazardCriticalInterval = 2000
 hazardCriticalChance = 750
 hazardCriticalMultiplier = 25
@@ -466,7 +466,7 @@ experienceDisplayRates = true
 toggleAttackSpeedOnFist = false
 multiplierSpeedOnFist = 5
 maxSpeedOnFist = 500
-disableLegacyRaids = false
+disableLegacyRaids = true
 disableMonsterArmor = false
 minElementalResistance = -200
 maxElementalResistance = 200
@@ -597,7 +597,7 @@ vipKeepHouse = false
 
 -- NOTE: set rewardChestCollectEnabled to true to enable the reward collect system
 -- NOTE set rewardChestMaxCollectItems max items per collect action
-rewardChestCollectEnabled = true
+rewardChestCollectEnabled = false
 rewardChestMaxCollectItems = 200
 
 -- Metrics
