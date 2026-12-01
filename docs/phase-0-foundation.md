@@ -85,20 +85,20 @@ Verified against `src/config/config_enums.hpp`. Only these keys actually exist:
 
 ## 0.2 Empty the world (spawns)
 
-- [ ] Reduce `world/otservbr-monster.xml` to a valid empty root:
+- [x] Reduce `world/otservbr-monster.xml` to a valid empty root:
       `<?xml version="1.0"?>` then `<monsters/>`. A 0-byte file does not stop
       the boot, but logs an error every time and fails the 0.7 bar.
-- [ ] `toggleMapCustom = true`, so custom spawns load too.
+- [x] `toggleMapCustom = true`, so custom spawns load too.
       `world/custom/otservbr-custom-monster.xml` is already `<monsters />` in
       this repo: confirm, no edit needed.
-- [ ] `disableLegacyRaids = true` already set in 0.1 (XML raids only).
-- [ ] **Lua raids:** move `data-otservbr-global/scripts/raids/` (21 files) out
+- [x] `disableLegacyRaids = true` already set in 0.1 (XML raids only).
+- [x] **Lua raids:** move `data-otservbr-global/scripts/raids/` (21 files) out
       of `scripts/`. `data/scripts/globalevents/raids.lua` rolls them on a
       timer, so they can spawn monsters even with empty spawn XMLs. Renaming
       the folder in place does nothing: the loader is recursive.
-- [ ] Rename `data-otservbr-global/scripts/world_changes/grimvale_respawn_event.lua`
+- [x] Rename `data-otservbr-global/scripts/world_changes/grimvale_respawn_event.lua`
       with a leading `#`. It spawns monsters from code on startup.
-- [ ] **Keep the `monster/` folder itself.** `canary_server.cpp:413` throws
+- [x] **Keep the `monster/` folder itself.** `canary_server.cpp:413` throws
       FailedToInitializeCanary on a missing folder. Empty is fine, deleted is a
       hard boot failure.
 - [ ] Boot. Map should be lifeless.
