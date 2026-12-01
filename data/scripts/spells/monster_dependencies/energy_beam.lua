@@ -1,6 +1,6 @@
 local function formulaFunction(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 4.5)
-	local max = (level / 5) + (maglevel * 9)
+	local min = (level / 5) + (maglevel * 1.8) + 11
+	local max = (level / 5) + (maglevel * 3) + 19
 	return -min, -max
 end
 
@@ -16,37 +16,36 @@ local function createCombat(area, areaDiagonal, combatFunc)
 	local initCombat = Combat()
 	initCombat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, combatFunc)
 	initCombat:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
-	initCombat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_ENERGYAREA)
-	initCombat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_ENERGY)
+	initCombat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_ENERGYHIT)
 	initCombat:setArea(createCombatArea(area, areaDiagonal))
 	return initCombat
 end
 
-local combat = createCombat(AREA_SQUAREWAVE5, AREADIAGONAL_SQUAREWAVE5, "onGetFormulaValues")
-local combatWOD = createCombat(AREA_WAVE7, AREADIAGONAL_WAVE7, "onGetFormulaValuesWOD")
+local combat = createCombat(AREA_BEAM5, AREADIAGONAL_BEAM5, "onGetFormulaValues")
+local combatWOD = createCombat(AREA_BEAM7, AREADIAGONAL_BEAM7, "onGetFormulaValuesWOD")
 
 local spell = Spell("instant")
 
 function spell.onCastSpell(creature, var)
 	local player = creature:getPlayer()
-	if creature and player then
-		if player:getWheelSpellAdditionalArea("Energy Wave") then
-			return combatWOD:execute(creature, var)
-		end
+	if not creature or not player then
+		return false
 	end
-	return combat:execute(creature, var)
+	return player:instantSkillWOD("Beam Mastery") and combatWOD:execute(creature, var) or combat:execute(creature, var)
 end
 
 spell:group("attack")
-spell:id(13)
-spell:name("Energy Wave")
-spell:words("exevo vis hur")
-spell:castSound(SOUND_EFFECT_TYPE_SPELL_ENERGY_WAVE)
-spell:level(30)
-spell:mana(60)
+spell:id(22)
+spell:name("Energy Beam")
+spell:words("exevo vis lux")
+spell:castSound(SOUND_EFFECT_TYPE_SPELL_ENERGY_BEAM)
+spell:level(23)
+spell:mana(40)
+spell:isPremium(false)
 spell:needDirection(true)
-spell:cooldown(3 * 1000)
+spell:blockWalls(true)
+spell:cooldown(4 * 1000)
 spell:groupCooldown(2 * 1000)
-spell:needLearn(false)
+spell:needLearn(true)
 spell:vocation("sorcerer;true", "master sorcerer;true")
 spell:register()

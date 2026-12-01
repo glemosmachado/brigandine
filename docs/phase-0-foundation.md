@@ -101,7 +101,8 @@ Verified against `src/config/config_enums.hpp`. Only these keys actually exist:
 - [x] **Keep the `monster/` folder itself.** `canary_server.cpp:413` throws
       FailedToInitializeCanary on a missing folder. Empty is fine, deleted is a
       hard boot failure.
-- [ ] Boot. Map should be lifeless.
+- [x] Boot. Map should be lifeless. (10 quest-spawned monsters remained until
+      0.4 disabled the quests; the count is now 0.)
 
 **Commit:** `chore: empty spawns`
 
@@ -127,22 +128,31 @@ Verified against `src/config/config_enums.hpp`. Only these keys actually exist:
 
 ## 0.4 Strip scripts — use Canary's built-in disable
 
-- [ ] Canary skips any file whose name starts with `#` and logs it as
+- [x] Canary skips any file whose name starts with `#` and logs it as
       `[disabled]` (`scripts.cpp:107-116`). Rename in place. Reversible, and the
       file stays next to its siblings.
-- [ ] **Per-file only.** `file.front()` is checked, so renaming a FOLDER to
+- [x] **Per-file only.** `file.front()` is checked, so renaming a FOLDER to
       `#quests` does nothing. Folders still have to be moved out.
-- [ ] Disable the 971 quest scripts (move the folder; `#` won't work on it).
-- [ ] Disable stock spells (174 in `data/`). You are building milestone-driven
+- [x] Disable the 971 quest scripts (move the folder; `#` won't work on it).
+- [x] Disable stock spells (174 in `data/`). You are building milestone-driven
       abilities, so stock spells go, with the one exception below.
-- [ ] **KEEP `data/scripts/spells/familiar/`** (4 summon spells). Without them
+- [x] **KEEP `data/scripts/spells/familiar/`** (4 summon spells). Without them
       familiars cannot be summoned. Also keep
       `data-otservbr-global/monster/familiars/`, which defines the creatures
       they summon. Casting needs level 200 and a premium account.
-- [ ] Disable `data/scripts/systems/bestiary_charms.lua` (the charms off-switch).
-- [ ] **DO NOT blanket-strip talkactions.** `/reload` and `/goto` live there and
+- [x] Disable `data/scripts/systems/bestiary_charms.lua` (the charms off-switch).
+- [x] **DO NOT blanket-strip talkactions.** `/reload` and `/goto` live there and
       you need them. Disable selectively.
-- [ ] Boot in batches, read the console after each.
+- [x] Boot in batches, read the console after each.
+
+**Done on this repo.** Disabled content lives in `data/_disabled/` and
+`data-otservbr-global/_disabled/` (neither folder is loaded). Some monsters,
+including familiars, cast stock or quest spells, so those files are kept in
+`scripts/spells/monster_dependencies/` in both packs. The player spells there
+are set to `needLearn(true)` so ordinary characters cannot cast them.
+The boot log shows 44 `registerWheelSpellTable` warnings (the skill wheel
+refers to removed spells). They are expected, as is the blank-DB-password
+warning.
 
 **Commit:** `chore: disable stock quests spells and charms`
 
