@@ -9,8 +9,10 @@ without ever losing a bootable server.
 - TWO datapacks load at once: `data/` and `data-otservbr-global/`.
 - `data-canary/` (20 MB) is NOT loaded while dataPackDirectory points at the
   global pack. Ignore it entirely.
-- DB creds already set: `config.lua:417` — otserv / root / blank. XAMPP sits
-  next to the server folder (needed for the AAC website + DB).
+- DB creds already set: `config.lua:417` — otserv / root / blank. XAMPP is
+  installed at `C:\xampp` (needed for the AAC website + DB).
+- To boot: start Apache and MySQL in XAMPP, then run `canary.exe` from the
+  server folder. The client in `Cliente 14.02` logs in through 127.0.0.1.
 
 **Prime rule:** one change, one restart, one commit. Boots clean, commit.
 
@@ -23,17 +25,26 @@ known-benign warnings only."**
 
 ## 0.0 Safety net
 
-- [ ] `git init` (git 2.55 available; not yet a repo). Commit vanilla.
-- [ ] `.gitignore` already excludes `build/` (5.7 GB), `*.pdb`, `*.exe`, so the
-      vanilla commit is ~45 MB. Good.
-- [ ] **GAP TO FIX:** `.gitignore:378` ignores
-      `data-otservbr-global/world/otservbr.otbm`. Step 0.6 removes the global
-      map, and Git won't be tracking it. Either un-ignore it now, or keep a
-      manual copy outside the repo. Decide before 0.6.
-- [ ] Copy the full datapack to `_reference/` outside the repo. Lookup copy.
-- [ ] Confirm vanilla boots and you can log in. Baseline proven.
+- [x] `git init` and commit vanilla: `4d6a9cb`, pushed to the private repo
+      `glemosmachado/brigandine`.
+- [x] `.gitignore` excludes `build/` (5.7 GB), `*.pdb`, `*.exe`. The vanilla
+      commit is 5,920 files, about 59 MB.
+- [x] `config.lua` is listed in `.gitignore:374` but was force-added, so it is
+      tracked. Any password or webhook added to it will be committed.
+- [x] The map `otservbr.otbm` stays ignored: at 183 MB it is over GitHub's
+      100 MB file limit, so do not un-ignore it. Verified copy:
+      `D:\otserv\otservbr-vanilla.otbm`.
+- [x] `data/`, `data-otservbr-global/` and `config.lua` copied to `_reference/`
+      outside the repo. Lookup copy.
+- [x] Database dumped before booting: `_reference/db/otserv-before-boot.sql`.
+      It holds account data, so keep it out of Git.
+- [x] Vanilla boots: server online, 0 errors, 1 benign warning ("MySQL host,
+      user, password, database or port not provided", caused by the blank DB
+      password). The login service answers at `http://127.0.0.1/login.php`.
+- [x] Log in with the client and enter the world. Baseline proven: the server
+      log shows "GOD has logged in. (Protocol: 1405)" on 2026-11-30 at 23:21.
 
-**Commit:** `chore: vanilla baseline`
+**Commit:** `chore: vanilla baseline` (done)
 
 ---
 
@@ -85,6 +96,8 @@ Verified against `src/config/config_enums.hpp`. Only these keys actually exist:
       of `scripts/`. `data/scripts/globalevents/raids.lua` rolls them on a
       timer, so they can spawn monsters even with empty spawn XMLs. Renaming
       the folder in place does nothing: the loader is recursive.
+- [ ] Rename `data-otservbr-global/scripts/world_changes/grimvale_respawn_event.lua`
+      with a leading `#`. It spawns monsters from code on startup.
 - [ ] **Keep the `monster/` folder itself.** `canary_server.cpp:413` throws
       FailedToInitializeCanary on a missing folder. Empty is fine, deleted is a
       hard boot failure.
@@ -99,6 +112,11 @@ Verified against `src/config/config_enums.hpp`. Only these keys actually exist:
 - [ ] Reduce BOTH `world/otservbr-npc.xml` and
       `world/custom/otservbr-custom-npc.xml` (this one has real NPCs in it) to
       `<?xml version="1.0"?>` then `<npcs/>`. Not 0 bytes.
+- [ ] Rename with a leading `#` the scripts that spawn NPCs from code, under
+      `data-otservbr-global/scripts/`: `globalevents/spawn/rashid.lua`,
+      `world_changes/oriental_trader.lua` and
+      `world_changes/spawns_npc_by_time.lua`. The vanilla boot log shows Rashid
+      and Valindara arriving this way.
 - [ ] **Keep the `npc/` folder** (`canary_server.cpp:414`, same missing-folder
       boot failure rule).
 - [ ] Boot. No NPCs.
