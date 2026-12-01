@@ -109,17 +109,17 @@ Verified against `src/config/config_enums.hpp`. Only these keys actually exist:
 
 ## 0.3 Neutralize NPCs
 
-- [ ] Reduce BOTH `world/otservbr-npc.xml` and
+- [x] Reduce BOTH `world/otservbr-npc.xml` and
       `world/custom/otservbr-custom-npc.xml` (this one has real NPCs in it) to
       `<?xml version="1.0"?>` then `<npcs/>`. Not 0 bytes.
-- [ ] Rename with a leading `#` the scripts that spawn NPCs from code, under
+- [x] Rename with a leading `#` the scripts that spawn NPCs from code, under
       `data-otservbr-global/scripts/`: `globalevents/spawn/rashid.lua`,
       `world_changes/oriental_trader.lua` and
       `world_changes/spawns_npc_by_time.lua`. The vanilla boot log shows Rashid
       and Valindara arriving this way.
-- [ ] **Keep the `npc/` folder** (`canary_server.cpp:414`, same missing-folder
+- [x] **Keep the `npc/` folder** (`canary_server.cpp:414`, same missing-folder
       boot failure rule).
-- [ ] Boot. No NPCs.
+- [x] Boot. No NPCs.
 
 **Commit:** `chore: remove npc spawns`
 
