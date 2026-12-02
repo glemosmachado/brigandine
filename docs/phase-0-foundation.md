@@ -223,7 +223,7 @@ There is NO temple/spawn key in config.lua. The enum only has `MAP_NAME`,
 - [x] If the header omits a name, Canary falls back to `<mapName>-monster.xml`
       (etc.) with NO folder prefix, so it looks in the server's working
       directory, not `world/` (`iomap.hpp:32-90`).
-- [ ] Boot. Fresh character spawns on your tile. (Server side is verified; the in-game check needs you.)
+- [x] Boot. Fresh character spawns on your tile. (Verified in game: the GOD character logs in onto the dirt island.)
 
 > **Effort gate:** 0.6 depends on getting RME running against Canary 14.02
 > assets. That's its own chore, outside this repo, and it's the slow part of
@@ -249,7 +249,7 @@ want; the steps above still apply.
 
 - [x] Server boots with **zero errors, known-benign warnings only** (the boosted
       creature/boss warnings are expected with no monsters and are fine).
-- [ ] You log in onto a blank map.
+- [x] You log in onto a blank map.
 - [x] No monsters, no NPCs, quests/spells/charms disabled.
 - [ ] Placeholder vocation works; character creation works via AAC.
 - [x] Every step is a commit.
