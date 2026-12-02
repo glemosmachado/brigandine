@@ -252,8 +252,10 @@ want; the steps above still apply.
 - [x] You log in onto a blank map.
 - [x] No monsters, no NPCs, quests/spells/charms disabled.
 - [x] Placeholder vocation works (Amelia, a Knight, logs in and plays on the island).
-- [ ] Character creation works via AAC. Not done: MyAAC expects a "Knight Sample"
-      character that doesn't exist. Carried over to Phase 1.
+- [ ] Character creation works via AAC. Setup done, form not yet tested: a hidden
+      "Knight Sample" player (id 11, vocation 4) exists and `config.local.php` has
+      `character_samples = array(0 => 'Knight Sample')`. The sample itself logs in fine.
+      Tick this once a character made through the website form logs in.
 - [x] Every step is a commit.
 
 **Final commit:** `feat: clean slate (phase 0 complete)`
