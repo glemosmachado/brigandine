@@ -160,14 +160,14 @@ warning.
 
 ## 0.5 Vocations reset
 
-- [ ] Collapse to a single placeholder vocation. **Keep id 0 "None."** Loader is
+- [x] Collapse to a single placeholder vocation. **Keep id 0 "None."** Loader is
       tolerant.
-- [ ] **Familiars:** give the placeholder one of the ids that
+- [x] **Familiars:** give the placeholder one of the ids that
       `data/XML/familiars.xml` already references (1–8, e.g. 4) and leave that
       file untouched. Its entries for that id remain as the companion base.
       Entries for removed ids are inert: the loader only checks that the id is
       in range, not that the vocation exists.
-- [ ] **Keep the placeholder's stock name and `baseid`** (e.g. id 4, baseid 4,
+- [x] **Keep the placeholder's stock name and `baseid`** (e.g. id 4, baseid 4,
       "Knight"). The summon spell matches vocations by name, and the familiar is
       picked by base id (`data/libs/systems/familiar.lua`). If you rename it,
       update `spell:vocation(...)` in the matching familiar spell.
@@ -175,6 +175,20 @@ warning.
       creation path; it's the AAC on XAMPP plus the `players` table. So the
       placeholder vocation must exist in BOTH the vocation XML and the website/DB.
 - [ ] Confirm a character on the placeholder vocation logs in.
+
+**Done on this repo.** `vocations.xml` now holds only id 0 "None" and id 4
+"Knight" (the placeholder). The three existing characters were moved from
+their old vocations to id 4 in the database: Dryst 8, Amelia 5 and Vincent 7
+(old ids, for reference). The pre-change dump is
+`_reference/db/otserv-before-0.5.sql`.
+
+**Still open (needs you):**
+
+- [ ] Log in with one of the moved characters and confirm it loads.
+- [ ] Website character creation: MyAAC copies new characters from a sample
+      character (`character_samples` in the website's `config.php`, e.g.
+      `4 => 'Knight Sample'`), and the database has no "Sample" characters, so
+      creation does not work today. Needs a decision before 0.7.
 
 **Commit:** `chore: placeholder vocation`
 
