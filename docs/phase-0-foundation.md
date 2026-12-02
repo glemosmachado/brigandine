@@ -251,7 +251,9 @@ want; the steps above still apply.
       creature/boss warnings are expected with no monsters and are fine).
 - [x] You log in onto a blank map.
 - [x] No monsters, no NPCs, quests/spells/charms disabled.
-- [ ] Placeholder vocation works; character creation works via AAC.
+- [x] Placeholder vocation works (Amelia, a Knight, logs in and plays on the island).
+- [ ] Character creation works via AAC. Not done: MyAAC expects a "Knight Sample"
+      character that doesn't exist. Carried over to Phase 1.
 - [x] Every step is a commit.
 
 **Final commit:** `feat: clean slate (phase 0 complete)`
