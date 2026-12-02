@@ -260,11 +260,20 @@ want; the steps above still apply.
 
 ---
 
-## 0.8 Delete pass (optional, later) — audit confirmed correct
+## 0.8 Delete pass (done) — audit confirmed correct
 
 Only after the world is empty and stable, physically delete the dormant files.
 Boot after each batch. Disabled state already proved the content inert, so any
 break is a stale reference, easy to find.
+
+- [x] Batch 1: `data-otservbr-global/_disabled/` and `data/_disabled/` (raids, quests, stock spells).
+- [x] Batch 2: the five `#`-renamed scripts (rashid, grimvale respawn, oriental trader,
+      spawns npc by time, bestiary charms). Stock `#extended_opcode.lua` and `#example.lua` kept.
+- [x] Batch 3: stock `otservbr.otbm` (183 MB, git-ignored). Byte-identical backup at
+      `D:\otserv\otservbr-vanilla.otbm`.
+- Boot after each batch: same 82 benign warnings, `monsters=0 npcs=0`, temple tile present.
+- Kept on purpose: `world/otservbr-*.xml` (empty companions of the stock map, harmless).
+- Anything deleted can come back from git history (`4d6a9cb` is the vanilla baseline).
 
 ---
 
