@@ -390,9 +390,9 @@ pushWhenAttacking = true
 -- Note: Set mapName without .otbm at the end.
 -- Note: If toggleDownloadMap is set to false, the mapDownloadUrl will not be used.
 -- Note: If a map with the same name already exists in the world folder, the map will not be downloaded, even if toggleDownloadMap is set to true.
-toggleDownloadMap = true
+toggleDownloadMap = false
 mapDownloadUrl = "https://github.com/opentibiabr/canary/releases/download/v3.2.0/otservbr.otbm"
-mapName = "otservbr"
+mapName = "blank"
 mapAuthor = "OpenTibiaBR"
 
 -- Party List limitations
@@ -402,7 +402,7 @@ partyListMaxDistance = 30
 
 -- Custom Map
 -- NOTE: toggleMapCustom set to true will load all maps in custom map folder
-toggleMapCustom = true
+toggleMapCustom = false
 
 -- Market
 -- NOTE: marketRefreshPricesInterval (in minutes, minimum is 1 minute)

@@ -202,33 +202,44 @@ their old vocations to id 4 in the database: Dryst 8, Amelia 5 and Vincent 7
 There is NO temple/spawn key in config.lua. The enum only has `MAP_NAME`,
 `MAP_AUTHOR`, `MAP_DOWNLOAD_URL`, `TOGGLE_MAP_CUSTOM`, `TOGGLE_DOWNLOAD_MAP`.
 
-- [ ] **CRITICAL FIRST:** set `toggleDownloadMap = false`. Per `map.cpp:35`, if
+- [x] **CRITICAL FIRST:** set `toggleDownloadMap = false`. Per `map.cpp:35`, if
       the OTBM named by `mapName` is missing and this toggle is on, Canary
       curl-downloads the 183 MB `otservbr.otbm` from GitHub at boot. Delete the
       map with this on and it silently returns.
-- [ ] Set `toggleMapCustom = false` (config.lua:405). Otherwise every `.otbm` in
+- [x] Set `toggleMapCustom = false` (config.lua:405). Otherwise every `.otbm` in
       `world/custom/` (currently the 1.3 MB `otservbr-custom.otbm`) still loads
       alongside your blank map (`canary_server.cpp:204`).
-- [ ] Temple/spawn position lives in the **OTBM town list**, set in RME, not in
+- [x] Temple/spawn position lives in the **OTBM town list**, set in RME, not in
       config. Each player's `town_id` lives in the **DB**.
-- [ ] Build a small test map in RME (see gate below), set a town on a tile,
+- [x] Build a small test map in RME (see gate below), set a town on a tile,
       point `mapName` at it, set player town accordingly in the DB.
-- [ ] **Companion XMLs:** the OTBM header names its own monster, npc, house and
+- [x] **Companion XMLs:** the OTBM header names its own monster, npc, house and
       zone files, resolved in the same folder as the `.otbm`
       (`iomap.cpp:92-108`). The stock map names `otservbr-*.xml`; a new map
       names whatever RME wrote into it, so check what appears on save. Keep
       those files in `world/` beside the new map, each with a valid empty root
       (`<monsters/>`, `<npcs/>`, `<houses/>`, `<zones/>`). A missing file logs
       an error on every boot.
-- [ ] If the header omits a name, Canary falls back to `<mapName>-monster.xml`
+- [x] If the header omits a name, Canary falls back to `<mapName>-monster.xml`
       (etc.) with NO folder prefix, so it looks in the server's working
       directory, not `world/` (`iomap.hpp:32-90`).
-- [ ] Boot. Fresh character spawns on your tile.
+- [ ] Boot. Fresh character spawns on your tile. (Server side is verified; the in-game check needs you.)
 
 > **Effort gate:** 0.6 depends on getting RME running against Canary 14.02
 > assets. That's its own chore, outside this repo, and it's the slow part of
 > Phase 0. Everything above (0.0–0.5) is one to two evenings. Budget 0.6
 > separately.
+
+**Done on this repo without RME.** `docs/make_blank_map.ps1` generates `world/blank.otbm`
+(a 32x32 dirt island at 32096,32096,7 with town 1 "Test Island", temple
+32112,32112,7) plus the four `blank-*.xml` companions. `mapName = "blank"`, and the
+four existing characters were moved to town 1 at the temple position in the DB
+(pre-change dump: `_reference/db/otserv-before-0.6.sql`). Boot test: the town and
+temple tile load, the old map is gone, 0 monsters, 0 NPCs, 0 errors. Expected
+warnings: 44 skill-wheel, 37 `loadLuaMapBookDocument` (scripted books pointing at
+old-map tiles) and the blank-password one. The 183 MB `otservbr.otbm` is still on
+disk, unused and git-ignored. Replace the island with an RME-built map whenever you
+want; the steps above still apply.
 
 **Commit:** `feat: blank test map`
 
@@ -236,12 +247,12 @@ There is NO temple/spawn key in config.lua. The enum only has `MAP_NAME`,
 
 ## 0.7 Pass criteria (reworded to be achievable)
 
-- [ ] Server boots with **zero errors, known-benign warnings only** (the boosted
+- [x] Server boots with **zero errors, known-benign warnings only** (the boosted
       creature/boss warnings are expected with no monsters and are fine).
 - [ ] You log in onto a blank map.
-- [ ] No monsters, no NPCs, quests/spells/charms disabled.
+- [x] No monsters, no NPCs, quests/spells/charms disabled.
 - [ ] Placeholder vocation works; character creation works via AAC.
-- [ ] Every step is a commit.
+- [x] Every step is a commit.
 
 **Final commit:** `feat: clean slate (phase 0 complete)`
 
