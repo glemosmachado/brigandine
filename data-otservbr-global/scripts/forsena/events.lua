@@ -12,6 +12,8 @@ function companionCombat.onHealthChange(creature, attacker, primaryDamage, prima
 	if owner and attacker then
 		Forsena.markCombat(owner)
 	end
+	primaryDamage = Forsena.Dungeon.scaleDamage(attacker, primaryDamage, primaryType)
+	secondaryDamage = Forsena.Dungeon.scaleDamage(attacker, secondaryDamage, secondaryType)
 	return primaryDamage, primaryType, secondaryDamage, secondaryType
 end
 companionCombat:register()
@@ -56,6 +58,8 @@ function playerCombat.onHealthChange(player, attacker, primaryDamage, primaryTyp
 	if attacker and primaryType ~= COMBAT_HEALING then
 		Forsena.markCombat(player)
 	end
+	primaryDamage = Forsena.Dungeon.scaleDamage(attacker, primaryDamage, primaryType)
+	secondaryDamage = Forsena.Dungeon.scaleDamage(attacker, secondaryDamage, secondaryType)
 	return primaryDamage, primaryType, secondaryDamage, secondaryType
 end
 playerCombat:register()

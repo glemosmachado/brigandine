@@ -307,6 +307,7 @@ if firstBoot then
 	steps[#steps + 1] = function()
 		local o, C, D = Creature(hero), Forsena.Campaign, Forsena.Dungeon
 		check("dungeon.knightRecorded", C.knightOutcome(o, "kingdom1", 1) == "stayed" and Forsena.companionsUnlocked(o) == 1, C.knightOutcome(o, "kingdom1", 1))
+		check("dungeon.rewardClaimedOnce", not Forsena.claim(o, "dungeon.test.clear"))
 		D.reset(o)
 		check("dungeon.bossNeverRepeats", not D.run(o).boss and #D.run(o).creatures == 1, #D.run(o).creatures)
 		D.leave(o)
@@ -376,6 +377,8 @@ if firstBoot then
 		D.reset(o)
 		local first = D.run(o) and D.run(o).creatures[1] and Creature(D.run(o).creatures[1])
 		check("difficulty.scalesWithFalls", first ~= nil and first:getMaxHealth() == 660, D.run(o) and (#D.run(o).creatures .. " falls=" .. D.run(o).falls .. " hp=" .. tostring(first and first:getMaxHealth())) or "no run")
+		local foe = D.run(o) and Creature(D.run(o).creatures[1])
+		check("difficulty.damageScales", foe ~= nil and D.scaleDamage(foe, -100, COMBAT_PHYSICALDAMAGE) == -110 and D.scaleDamage(foe, 100, COMBAT_HEALING) == 100 and D.scaleDamage(o, -100, COMBAT_PHYSICALDAMAGE) == -100)
 		D.leave(o)
 		check("door.cleanup", not walled(8, 0) and not walled(7, -1))
 		D.enter(o, "test", origin)

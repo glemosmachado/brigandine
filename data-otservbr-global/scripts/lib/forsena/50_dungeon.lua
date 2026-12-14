@@ -14,11 +14,13 @@ Dungeon.defs = {
 		boss = { "Forsena Test Knight", 7, 0 },
 		ruler = "Forsena Test Ruler", -- takes the room once the knight is beaten and the ruler unlocked
 		door = { 6, 0 }, -- the other seven tiles around the boss are wall
+		reward = { item = 3031, count = 100 }, -- PLACEHOLDER: 100 gold, once
 	},
 }
 
 local runs = {} -- owner key -> run
 local elites = {} -- creature id -> { key, id }
+local strength = {} -- creature id -> fallen kingdoms when it spawned
 
 Dungeon.WALL_ID = 1112
 Dungeon.HEALTH_PER_FALL = 0.1 -- PLACEHOLDER difficulty step
@@ -61,6 +63,7 @@ local function spawn(run, name, dx, dy)
 		local health = math.floor(monster:getMaxHealth() * (1 + Dungeon.HEALTH_PER_FALL * run.falls))
 		monster:setMaxHealth(health)
 		monster:addHealth(health)
+		strength[monster:getId()] = run.falls
 	end
 	return monster
 end
@@ -110,6 +113,7 @@ function Dungeon.cleanup(owner)
 	end
 	for _, id in ipairs(run.creatures) do
 		elites[id] = nil
+		strength[id] = nil
 		local creature = Creature(id)
 		if creature then
 			creature:remove()
@@ -181,6 +185,12 @@ function Dungeon.bossSurrendered(creatureId)
 		if owner then
 			local def = Dungeon.defs[run.def]
 			Forsena.Campaign.defeatKnight(owner, def.kingdom, def.knight, "stayed")
+			if Forsena.claim(owner, "dungeon." .. run.def .. ".clear") then
+				local player = owner:getPlayer()
+				if player then
+					player:addItem(def.reward.item, def.reward.count)
+				end
+			end
 			run.boss = nil
 		end
 	end
@@ -194,4 +204,15 @@ function Dungeon.reset(owner)
 	end
 	local defId, origin = run.def, run.origin
 	return Dungeon.enter(owner, defId, origin)
+end
+
+Dungeon.DAMAGE_PER_FALL = 0.1 -- PLACEHOLDER difficulty step
+
+-- Damage dealt by dungeon enemies; incoming damage is negative, healing is left alone.
+function Dungeon.scaleDamage(attacker, damage, combatType)
+	local falls = attacker and strength[attacker:getId()]
+	if not falls or combatType == COMBAT_HEALING then
+		return damage
+	end
+	return damage - math.floor(math.abs(damage) * Dungeon.DAMAGE_PER_FALL * falls)
 end
