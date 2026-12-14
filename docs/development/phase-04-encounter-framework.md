@@ -23,3 +23,5 @@ One complete fixture dungeon and one royal fixture work with persistent mandator
 ## Early prototype, 2026-12-13 (ahead of the gate, nothing above is ticked)
 
 `scripts/lib/forsena/50_dungeon.lua`: one data-driven test dungeon. Elite kills persist, ordinary enemies respawn, the knight appears after all elites and never repeats, defeat resets unfinished enemies. Headless pass with a monster stand-in; in-game tests 26-28 in `phase-01-test-guide.md`. Not built: dungeon doors, difficulty by fall count, rewards, ruler integration, restart while inside.
+
+Added 2026-12-14: boss room with a door that opens when the elites are cleared, and +10% enemy health per fallen kingdom (placeholder). Headless pass; in-game tests 33-34. Damage does not scale yet.

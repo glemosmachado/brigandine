@@ -67,3 +67,10 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 |---|---|---|---|
 | 31 | With a free point, `!forsena element fire`, `!forsena dummy`, then hit it with a fire attack before and after learning a rank | Fire damage about 5% higher per rank; other damage unchanged | |
 | 32 | After `/campaign Amelia, start`, kill a test enemy with a sword | No XP and no skill gain | |
+
+## Boss door and difficulty (as Amelia)
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| 33 | Stand in the open with 8 free tiles to the east, `!forsena dungeon` | A walled room to the east; its door opens when both elites die; `!forsena dungeon leave` removes the walls | |
+| 34 | Fell a kingdom (`/campaign`), enter again | Dungeon enemies have 10% more health per fallen kingdom | |

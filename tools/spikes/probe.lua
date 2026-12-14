@@ -350,6 +350,36 @@ if firstBoot then
 		C.reset(p)
 		check("quest.removedByReset", not p:questIsStarted(questId))
 	end
+
+	-- Boss room door and difficulty by fall count.
+	steps[#steps + 1] = function()
+		local C, D = Forsena.Campaign, Forsena.Dungeon
+		local o = Game.createMonster("Forsena Test Ruler", at(-8, 8), true, true)
+		C.start(o)
+		local origin = at(-4, 4)
+		local function walled(dx, dy)
+			local tile = Tile(Position(origin.x + dx, origin.y + dy, origin.z))
+			return tile ~= nil and tile:getItemById(D.WALL_ID) ~= nil
+		end
+		D.enter(o, "test", origin)
+		check("door.closed", walled(6, 0) and walled(7, -1) and walled(8, 1) and not walled(7, 0), table.concat({ tostring(walled(6, 0)), tostring(walled(7, -1)), tostring(walled(8, 1)), tostring(walled(7, 0)), "walls=" .. #D.run(o).walls }, " "))
+		check("difficulty.base", Creature(D.run(o).creatures[1]):getMaxHealth() == 600)
+		Forsena.set(o, "elite.test.gate", true)
+		Forsena.set(o, "elite.test.hall", true)
+		D.reset(o)
+		check("door.opensWhenElitesCleared", not walled(6, 0) and walled(8, 0) and D.run(o).boss ~= nil)
+		for n = 1, 3 do
+			C.defeatKnight(o, "kingdom2", n, "death")
+		end
+		C.defeatRuler(o, "kingdom2")
+		C.destroyStone(o, "kingdom2")
+		D.reset(o)
+		local first = D.run(o) and D.run(o).creatures[1] and Creature(D.run(o).creatures[1])
+		check("difficulty.scalesWithFalls", first ~= nil and first:getMaxHealth() == 660, D.run(o) and (#D.run(o).creatures .. " falls=" .. D.run(o).falls .. " hp=" .. tostring(first and first:getMaxHealth())) or "no run")
+		D.leave(o)
+		check("door.cleanup", not walled(8, 0) and not walled(7, -1))
+		o:remove()
+	end
 end
 
 local checkpoint = CreatureEvent("ForsenaProbeCheckpoint")

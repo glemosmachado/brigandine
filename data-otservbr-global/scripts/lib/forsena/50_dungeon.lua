@@ -12,17 +12,54 @@ Dungeon.defs = {
 		regular = { { "Forsena Test Enemy", 3, -3 } },
 		elites = { { id = "test.gate", monster = "Forsena Test Enemy", 4, 0 }, { id = "test.hall", monster = "Forsena Test Enemy", 4, 3 } },
 		boss = { "Forsena Test Knight", 7, 0 },
+		door = { 6, 0 }, -- the other seven tiles around the boss are wall
 	},
 }
 
 local runs = {} -- owner key -> run
 local elites = {} -- creature id -> { key, id }
 
+Dungeon.WALL_ID = 1112
+Dungeon.HEALTH_PER_FALL = 0.1 -- PLACEHOLDER difficulty step
+
+local function placeWall(run, x, y)
+	local position = Position(x, y, run.origin.z)
+	if Game.createItem(Dungeon.WALL_ID, 1, position) then
+		run.walls[#run.walls + 1] = position
+	end
+end
+
+local function removeWall(position)
+	local tile = Tile(position)
+	local wall = tile and tile:getItemById(Dungeon.WALL_ID)
+	if wall then
+		wall:remove()
+	end
+end
+
+local function buildRoom(run, def)
+	for dx = -1, 1 do
+		for dy = -1, 1 do
+			local x, y = def.boss[2] + dx, def.boss[3] + dy
+			if not (dx == 0 and dy == 0) then
+				placeWall(run, run.origin.x + x, run.origin.y + y)
+			end
+		end
+	end
+end
+
+local function openDoor(run, def)
+	removeWall(Position(run.origin.x + def.door[1], run.origin.y + def.door[2], run.origin.z))
+end
+
 local function spawn(run, name, dx, dy)
 	local origin = run.origin
 	local monster = Game.createMonster(name, Position(origin.x + dx, origin.y + dy, origin.z), true, true)
 	if monster then
 		run.creatures[#run.creatures + 1] = monster:getId()
+		local health = math.floor(monster:getMaxHealth() * (1 + Dungeon.HEALTH_PER_FALL * run.falls))
+		monster:setMaxHealth(health)
+		monster:addHealth(health)
 	end
 	return monster
 end
@@ -38,7 +75,11 @@ end
 
 local function trySpawnBoss(owner, run)
 	local def = Dungeon.defs[run.def]
-	if run.boss or Forsena.Campaign.knightOutcome(owner, def.kingdom, def.knight) or not elitesCleared(owner, def) then
+	if not elitesCleared(owner, def) then
+		return
+	end
+	openDoor(run, def)
+	if run.boss or Forsena.Campaign.knightOutcome(owner, def.kingdom, def.knight) then
 		return
 	end
 	local boss = spawn(run, def.boss[1], def.boss[2], def.boss[3])
@@ -62,6 +103,9 @@ function Dungeon.leave(owner)
 			creature:remove()
 		end
 	end
+	for _, position in ipairs(run.walls) do
+		removeWall(position)
+	end
 	runs[key] = nil
 	Forsena.Companions.revive(owner)
 	return true
@@ -77,8 +121,9 @@ function Dungeon.enter(owner, defId, origin)
 	end
 	Dungeon.leave(owner)
 	local key = Forsena.ownerKey(owner)
-	local run = { def = defId, origin = origin or owner:getPosition(), owner = owner:getId(), creatures = {} }
+	local run = { def = defId, origin = origin or owner:getPosition(), owner = owner:getId(), creatures = {}, walls = {}, falls = Forsena.Campaign.fallCount(owner) }
 	runs[key] = run
+	buildRoom(run, def)
 	for _, regular in ipairs(def.regular) do
 		spawn(run, regular[1], regular[2], regular[3])
 	end
