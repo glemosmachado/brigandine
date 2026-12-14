@@ -180,19 +180,42 @@ local function trySpawnBoss(owner, run)
 			end
 		end
 	elseif Campaign.isRulerUnlocked(owner, def.kingdom) and not Campaign.isRulerDefeated(owner, def.kingdom) then
-		local ruler = spawn(run, def.ruler, def.boss[2], def.boss[3])
-		if ruler then
-			ruler:registerEvent("ForsenaEliteDeath")
-			elites[ruler:getId()] = { key = Forsena.ownerKey(owner), ruler = true }
-			run.boss = ruler:getId()
-			local guards = {}
-			for _, offset in ipairs(def.guards) do
-				guards[#guards + 1] = spawn(run, "Forsena Test Enemy", offset[1], offset[2])
+		-- The ruler waits peacefully until challenged.
+		if not run.parley then
+			local origin = run.origin
+			local npc = Game.createNpc("Forsena Peaceful Ruler", Position(origin.x + def.boss[2], origin.y + def.boss[3], origin.z), true, true)
+			if npc then
+				run.parley = npc:getId()
+				run.creatures[#run.creatures + 1] = run.parley
 			end
-			Forsena.bind(ruler, guards)
-			run.guards = #guards
 		end
 	end
+end
+
+-- Ends the parley: the ruler turns hostile, with two bound guards.
+function Dungeon.challenge(owner)
+	local run = Dungeon.run(owner)
+	local npc = run and run.parley and Creature(run.parley)
+	if not npc then
+		return false
+	end
+	npc:remove()
+	run.parley = nil
+	local def = Dungeon.defs[run.def]
+	local ruler = spawn(run, def.ruler, def.boss[2], def.boss[3])
+	if not ruler then
+		return false
+	end
+	ruler:registerEvent("ForsenaEliteDeath")
+	elites[ruler:getId()] = { key = Forsena.ownerKey(owner), ruler = true }
+	run.boss = ruler:getId()
+	local guards = {}
+	for _, offset in ipairs(def.guards) do
+		guards[#guards + 1] = spawn(run, "Forsena Test Enemy", offset[1], offset[2])
+	end
+	Forsena.bind(ruler, guards)
+	run.guards = #guards
+	return true
 end
 
 function Dungeon.run(owner)

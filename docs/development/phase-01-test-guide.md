@@ -78,7 +78,7 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | # | Steps | Expected | Result |
 |---|---|---|---|
 | 35 | `!forsena dungeon`, log out, log back in near the same spot | No leftover walls or dungeon enemies | |
-| 36 | After test 28, `!forsena dungeon` again and kill both elites | The ruler is in the boss room; after you kill them, `/campaign Amelia, status` shows the ruler defeated and they do not return | |
+| 36 | After test 28, `!forsena dungeon` again and kill both elites; say `hi`, then `fight` to the ruler | The ruler waits peacefully until you say fight, then turns hostile with two guards; after the kill, `/campaign Amelia, status` shows the ruler defeated and they do not return | |
 | 37 | First time you beat the dungeon knight (test 28) | You receive 100 gold; never again for that character until a campaign reset | |
 | 38 | Compare hits taken from a dungeon enemy before and after a kingdom falls | About 10% more damage per fallen kingdom | |
 | 39 | After killing the ruler in test 36, use the lever in the boss room | Message says the stone breaks; `/campaign Amelia, status` shows kingdom1 destroyed; the dungeon then refuses entry | |
