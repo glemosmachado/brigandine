@@ -84,3 +84,5 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 39 | After killing the ruler in test 36, use the lever in the boss room | Message says the stone breaks; `/campaign Amelia, status` shows kingdom1 destroyed; the dungeon then refuses entry | |
 | 40 | `!forsena tree`, pick a branch, press Select; open it again and pick respec | Window shows branch, rank and free points; the choice applies; respec takes 100 gold | |
 | 41 | `!forsena merchant`, say `hi`, `trade`, buy a potion; then try to buy more than your gold allows | Purchase takes the listed gold; the second is refused | |
+| 42 | In test 36, attack the ruler before killing the two guards by the door | The ruler takes no damage until both guards are dead | |
+| 43 | In test 39, use the lever with knights still unbeaten | A warning gives the number; Cancel keeps the stone, Break fells the kingdom | |

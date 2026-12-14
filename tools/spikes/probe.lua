@@ -402,6 +402,14 @@ if firstBoot then
 		D.enter(o, "test", at(-4, 4))
 		local boss = D.run(o).boss and Creature(D.run(o).boss)
 		check("dungeon.rulerAppears", boss ~= nil and boss:getName() == "Forsena Test Ruler")
+		local hp = boss and boss:getHealth()
+		if boss then
+			hit(boss, 100)
+		end
+		check("dungeon.rulerGuarded", boss ~= nil and D.run(o).guards == 2 and Forsena.livingGuards(boss) == 2 and boss:getHealth() == hp)
+		for n = #D.run(o).creatures - 1, #D.run(o).creatures do
+			hit(Creature(D.run(o).creatures[n]), 100000)
+		end
 		if boss then
 			hit(boss, 100000)
 		end

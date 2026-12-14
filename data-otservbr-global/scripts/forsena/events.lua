@@ -105,12 +105,32 @@ end
 logout:register()
 
 local stone = Action()
-function stone.onUse(player, item, fromPosition)
-	if Forsena.Dungeon.useStone(player, item:getPosition()) then
+local function breakStone(player, position)
+	if Forsena.Dungeon.useStone(player, position) then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The Rune Stone breaks. The kingdom falls.")
 	else
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Nothing happens.")
 	end
+end
+
+function stone.onUse(player, item)
+	local position = item:getPosition()
+	local unbeaten = Forsena.Dungeon.unbeatenKnights(player)
+	if unbeaten == 0 then
+		breakStone(player, position)
+		return true
+	end
+	local window = ModalWindow({
+		title = "Rune Stone",
+		message = unbeaten .. " knights of this kingdom are unbeaten. Breaking the stone loses them for good.",
+	})
+	window:addButton("Break", function(who)
+		breakStone(who, position)
+	end)
+	window:addButton("Cancel")
+	window:setDefaultEnterButton(1)
+	window:setDefaultEscapeButton(1)
+	window:sendToPlayer(player)
 	return true
 end
 stone:aid(Forsena.Dungeon.STONE_AID)

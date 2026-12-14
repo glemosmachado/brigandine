@@ -13,6 +13,7 @@ Dungeon.defs = {
 		elites = { { id = "test.gate", monster = "Forsena Test Enemy", 4, 0 }, { id = "test.hall", monster = "Forsena Test Enemy", 4, 3 } },
 		boss = { "Forsena Test Knight", 7, 0 },
 		ruler = "Forsena Test Ruler", -- takes the room once the knight is beaten and the ruler unlocked
+		guards = { { 5, -1 }, { 5, 1 } }, -- outside the door; the ruler is immune while they live
 		door = { 6, 0 }, -- the other seven tiles around the boss are wall
 		reward = { item = 3031, count = 100 }, -- PLACEHOLDER: 100 gold, once
 	},
@@ -103,6 +104,16 @@ local function removeStone(run)
 	run.stone = nil
 end
 
+-- Knights that destroying this kingdom's stone would lose for good.
+function Dungeon.unbeatenKnights(owner)
+	local run = Dungeon.run(owner)
+	if not run then
+		return 0
+	end
+	local Campaign = Forsena.Campaign
+	return Campaign.KNIGHTS_PER_KINGDOM - Campaign.defeatedKnights(owner, Dungeon.defs[run.def].kingdom)
+end
+
 function Dungeon.useStone(owner, position)
 	local run = Forsena.Dungeon.run(owner)
 	if not run or not run.stone or run.stone.x ~= position.x or run.stone.y ~= position.y or run.stone.z ~= position.z then
@@ -135,6 +146,12 @@ local function trySpawnBoss(owner, run)
 			ruler:registerEvent("ForsenaEliteDeath")
 			elites[ruler:getId()] = { key = Forsena.ownerKey(owner), ruler = true }
 			run.boss = ruler:getId()
+			local guards = {}
+			for _, offset in ipairs(def.guards) do
+				guards[#guards + 1] = spawn(run, "Forsena Test Enemy", offset[1], offset[2])
+			end
+			Forsena.bind(ruler, guards)
+			run.guards = #guards
 		end
 	end
 end
