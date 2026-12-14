@@ -78,3 +78,4 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | # | Steps | Expected | Result |
 |---|---|---|---|
 | 35 | `!forsena dungeon`, log out, log back in near the same spot | No leftover walls or dungeon enemies | |
+| 36 | After test 28, beat two more knights with `/campaign Amelia, knight, kingdom1, 2` and `, 3`, then `!forsena dungeon` and kill both elites | The ruler is in the boss room; after you kill them, `/campaign Amelia, status` shows the ruler defeated and they do not return | |

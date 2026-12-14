@@ -12,6 +12,7 @@ Dungeon.defs = {
 		regular = { { "Forsena Test Enemy", 3, -3 } },
 		elites = { { id = "test.gate", monster = "Forsena Test Enemy", 4, 0 }, { id = "test.hall", monster = "Forsena Test Enemy", 4, 3 } },
 		boss = { "Forsena Test Knight", 7, 0 },
+		ruler = "Forsena Test Ruler", -- takes the room once the knight is beaten and the ruler unlocked
 		door = { 6, 0 }, -- the other seven tiles around the boss are wall
 	},
 }
@@ -79,11 +80,21 @@ local function trySpawnBoss(owner, run)
 		return
 	end
 	openDoor(run, def)
-	if run.boss or Forsena.Campaign.knightOutcome(owner, def.kingdom, def.knight) then
+	if run.boss then
 		return
 	end
-	local boss = spawn(run, def.boss[1], def.boss[2], def.boss[3])
-	run.boss = boss and boss:getId()
+	local Campaign = Forsena.Campaign
+	if not Campaign.knightOutcome(owner, def.kingdom, def.knight) then
+		local boss = spawn(run, def.boss[1], def.boss[2], def.boss[3])
+		run.boss = boss and boss:getId()
+	elseif Campaign.isRulerUnlocked(owner, def.kingdom) and not Campaign.isRulerDefeated(owner, def.kingdom) then
+		local ruler = spawn(run, def.ruler, def.boss[2], def.boss[3])
+		if ruler then
+			ruler:registerEvent("ForsenaEliteDeath")
+			elites[ruler:getId()] = { key = Forsena.ownerKey(owner), ruler = true }
+			run.boss = ruler:getId()
+		end
+	end
 end
 
 function Dungeon.run(owner)
@@ -156,7 +167,10 @@ function Dungeon.eliteDied(creatureId)
 	elites[creatureId] = nil
 	local run = runs[elite.key]
 	local owner = run and Creature(run.owner)
-	if owner and Forsena.Campaign.defeatElite(owner, elite.id) then
+	if owner and elite.ruler then
+		Forsena.Campaign.defeatRuler(owner, Dungeon.defs[run.def].kingdom)
+		run.boss = nil
+	elseif owner and Forsena.Campaign.defeatElite(owner, elite.id) then
 		trySpawnBoss(owner, run)
 	end
 end

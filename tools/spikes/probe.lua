@@ -383,6 +383,36 @@ if firstBoot then
 		check("dungeon.removedByCampaignReset", D.run(o) == nil and not walled(8, 0))
 		o:remove()
 	end
+
+	-- Ruler takes the boss room after three knights.
+	local lord
+	steps[#steps + 1] = function()
+		local C, D = Forsena.Campaign, Forsena.Dungeon
+		local o = Game.createMonster("Forsena Test Ruler", at(-8, 8), true, true)
+		lord = o:getId()
+		C.start(o)
+		for n = 1, 3 do
+			C.defeatKnight(o, "kingdom1", n, "death")
+		end
+		Forsena.set(o, "elite.test.gate", true)
+		Forsena.set(o, "elite.test.hall", true)
+		D.enter(o, "test", at(-4, 4))
+		local boss = D.run(o).boss and Creature(D.run(o).boss)
+		check("dungeon.rulerAppears", boss ~= nil and boss:getName() == "Forsena Test Ruler")
+		if boss then
+			hit(boss, 100000)
+		end
+		return 1000
+	end
+
+	steps[#steps + 1] = function()
+		local o, C, D = Creature(lord), Forsena.Campaign, Forsena.Dungeon
+		check("dungeon.rulerRecorded", C.isRulerDefeated(o, "kingdom1"))
+		D.reset(o)
+		check("dungeon.rulerNeverRepeats", not D.run(o).boss)
+		D.leave(o)
+		o:remove()
+	end
 end
 
 local checkpoint = CreatureEvent("ForsenaProbeCheckpoint")
