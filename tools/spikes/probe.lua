@@ -453,6 +453,49 @@ if firstBoot then
 		D.leave(o)
 		o:remove()
 	end
+
+	-- Every kingdom has a dungeon; the two final fights come in order.
+	local last
+	steps[#steps + 1] = function()
+		local C, D = Forsena.Campaign, Forsena.Dungeon
+		local o = Game.createMonster("Forsena Test Ruler", at(-8, 8), true, true)
+		last = o:getId()
+		C.start(o)
+		local all = true
+		for n = 2, 6 do
+			all = all and D.enter(o, "kingdom" .. n, at(-4, 4)) and #D.run(o).creatures == 3
+		end
+		D.leave(o)
+		check("kingdoms.allHaveDungeons", all)
+		check("finale.lockedEarly", not D.finale(o, at(-4, 4)))
+		for n = 1, 6 do
+			for k = 1, 3 do
+				C.defeatKnight(o, "kingdom" .. n, k, "death")
+			end
+			C.defeatRuler(o, "kingdom" .. n)
+			C.destroyStone(o, "kingdom" .. n)
+		end
+		local ok, which = D.finale(o, at(-4, 4))
+		check("finale.bulnoilFirst", ok and which == "bulnoil", which)
+		hit(Creature(D.run(o).boss), 100000)
+		return 1000
+	end
+
+	steps[#steps + 1] = function()
+		local o, D = Creature(last), Forsena.Dungeon
+		local ok, which = D.finale(o, at(-4, 4))
+		check("finale.thenOuroboros", ok and which == "ouroboros", which)
+		hit(Creature(D.run(o).boss), 100000)
+		return 1000
+	end
+
+	steps[#steps + 1] = function()
+		local o, D = Creature(last), Forsena.Dungeon
+		local ok, reason = D.finale(o, at(-4, 4))
+		check("finale.ends", not ok and reason == "the story is finished", reason)
+		D.cleanup(o)
+		o:remove()
+	end
 end
 
 local checkpoint = CreatureEvent("ForsenaProbeCheckpoint")

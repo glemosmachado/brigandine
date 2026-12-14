@@ -87,3 +87,5 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 42 | In test 36, attack the ruler before killing the two guards by the door | The ruler takes no damage until both guards are dead | |
 | 43 | In test 39, use the lever with knights still unbeaten | A warning gives the number; Cancel keeps the stone, Break fells the kingdom | |
 | 44 | After kingdom1 falls (test 39 or 43), `/campaign Amelia, status` | Unbeaten knights 4 and 5 show a fate | |
+| 45 | `!forsena dungeon 2` (up to 6), play it through | Same as the first dungeon, recorded under that kingdom | |
+| 46 | `!forsena finale` with fewer than six stones; then fell all six with `/campaign` and run it, kill the boss, run it again | Refused, then Bulnoil, then Ouroboros, then "the story is finished" | |

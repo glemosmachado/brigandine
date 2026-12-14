@@ -19,7 +19,7 @@ end
 local commands = {}
 
 function commands.help(player)
-	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [leave] | element [fire|water|wind|earth|light|dark|respec] | tree | merchant\n!forsena sanctuary home|gate\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
+	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [2-6|leave] | finale | element [fire|water|wind|earth|light|dark|respec] | tree | merchant\n!forsena sanctuary home|gate\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
 end
 
 function commands.squad(player, args)
@@ -130,8 +130,14 @@ function commands.dungeon(player, args)
 	if args[2] == "leave" then
 		return Forsena.Dungeon.leave(player) and "Left the dungeon." or "Not in a dungeon."
 	end
-	local ok, reason = Forsena.Dungeon.enter(player, "test")
-	return ok and "Dungeon spawned to the east. Clear both elites to bring out the knight." or reason
+	local n = tonumber(args[2])
+	local ok, reason = Forsena.Dungeon.enter(player, (n and n > 1) and "kingdom" .. n or "test")
+	return ok and "Dungeon spawned to the east. Clear both elites." or reason
+end
+
+function commands.finale(player)
+	local ok, result = Forsena.Dungeon.finale(player)
+	return ok and result .. " waits to the east." or result
 end
 
 function commands.tree(player)

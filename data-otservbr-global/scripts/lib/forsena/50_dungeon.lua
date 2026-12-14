@@ -20,6 +20,17 @@ Dungeon.defs = {
 	},
 }
 
+-- PLACEHOLDER: kingdoms 2-6 reuse the test layout with their own elite IDs.
+for n = 2, 6 do
+	local copy = {}
+	for key, value in pairs(Dungeon.defs.test) do
+		copy[key] = value
+	end
+	copy.kingdom = "kingdom" .. n
+	copy.elites = { { id = copy.kingdom .. ".gate", monster = "Forsena Test Enemy", 4, 0 }, { id = copy.kingdom .. ".hall", monster = "Forsena Test Enemy", 4, 3 } }
+	Dungeon.defs[copy.kingdom] = copy
+end
+
 local runs = {} -- owner key -> run
 local elites = {} -- creature id -> { key, id }
 local strength = {} -- creature id -> fallen kingdoms when it spawned
@@ -108,7 +119,7 @@ end
 -- Knights that destroying this kingdom's stone would lose for good.
 function Dungeon.unbeatenKnights(owner)
 	local run = Dungeon.run(owner)
-	if not run then
+	if not run or not run.def then
 		return 0
 	end
 	local Campaign = Forsena.Campaign
@@ -256,7 +267,14 @@ function Dungeon.eliteDied(creatureId)
 	elites[creatureId] = nil
 	local run = runs[elite.key]
 	local owner = run and Creature(run.owner)
-	if owner and elite.knight then
+	if owner and elite.final then
+		if elite.final == "bulnoil" then
+			Forsena.Campaign.defeatBulnoil(owner)
+		else
+			Forsena.Campaign.defeatOuroboros(owner)
+		end
+		run.boss = nil
+	elseif owner and elite.knight then
 		knightDefeated(owner, run, "death")
 	elseif owner and elite.ruler then
 		Forsena.Campaign.defeatRuler(owner, Dungeon.defs[run.def].kingdom)
@@ -299,4 +317,32 @@ function Dungeon.scaleDamage(attacker, damage, combatType)
 		return damage
 	end
 	return damage - math.floor(math.abs(damage) * Dungeon.DAMAGE_PER_FALL * falls)
+end
+
+-- Final fights, in order: Bulnoil after six stones, then Ouroboros.
+function Dungeon.finale(owner, origin)
+	local Campaign = Forsena.Campaign
+	local final
+	if not Campaign.isBulnoilUnlocked(owner) then
+		return false, "six stones must be destroyed first"
+	elseif not Campaign.isOuroborosUnlocked(owner) then
+		final = "bulnoil"
+	elseif not Forsena.get(owner, "ouroboros") then
+		final = "ouroboros"
+	else
+		return false, "the story is finished"
+	end
+	Dungeon.leave(owner)
+	local key = Forsena.ownerKey(owner)
+	local run = { origin = origin or owner:getPosition(), owner = owner:getId(), creatures = {}, walls = {}, falls = 0 }
+	runs[key] = run
+	local boss = spawn(run, final == "bulnoil" and "Forsena Test Bulnoil" or "Forsena Test Ouroboros", 4, 0)
+	if not boss then
+		Dungeon.cleanup(owner)
+		return false, "no room"
+	end
+	run.boss = boss:getId()
+	boss:registerEvent("ForsenaEliteDeath")
+	elites[boss:getId()] = { key = key, final = final }
+	return true, final
 end
