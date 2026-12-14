@@ -72,3 +72,5 @@ Document each spike as pass/fail/awaiting local verification with source lines, 
 - Test arena: `powershell -File docs\make_blank_map.ps1 -Arena` writes `arena.otbm` (the island plus a four-tile corridor) with a spawn file. Headless pass: walls block, corridor open, 2 spawned monsters. `blank.otbm` is byte-identical.
 - To use it: set `mapName = "arena"` in `config.lua`, restart; set it back to `"blank"` afterwards.
 - Open, needs the owner: a map editor (none found on disk) loading and saving with the 14.02 assets; client check of outfit colours. The production map gate stays open.
+
+Map editor candidate (checked 2026-12-14, not downloaded): [opentibiabr/remeres-map-editor v4.0](https://github.com/opentibiabr/remeres-map-editor/releases), `canary-map-editor-v4.0-windows.zip`, 124 MB. Its pages say it reads client assets from client 11 up and works with Canary, but do not name 14.x, so test with these client files before relying on it. Downloading needs the owner's approval.
