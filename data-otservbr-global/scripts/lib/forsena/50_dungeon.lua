@@ -244,7 +244,11 @@ function Dungeon.reset(owner)
 		return false
 	end
 	local defId, origin = run.def, run.origin
-	return Dungeon.enter(owner, defId, origin)
+	if Dungeon.enter(owner, defId, origin) then
+		return true
+	end
+	Dungeon.leave(owner) -- the kingdom fell during the run
+	return false
 end
 
 Dungeon.DAMAGE_PER_FALL = 0.1 -- PLACEHOLDER difficulty step

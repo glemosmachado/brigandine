@@ -19,7 +19,7 @@ end
 local commands = {}
 
 function commands.help(player)
-	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [leave] | element [fire|water|wind|earth|light|dark|respec] | tree\n!forsena sanctuary home|gate\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
+	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [leave] | element [fire|water|wind|earth|light|dark|respec] | tree | merchant\n!forsena sanctuary home|gate\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
 end
 
 function commands.squad(player, args)
@@ -78,6 +78,15 @@ end
 function commands.bond(player)
 	local ruler = Forsena.startEncounter(player, near(player, 4, 0), { near(player, 4, -2), near(player, 4, 2) })
 	return ruler and "Ruler bound to 2 guards. Being defeated resets it." or "No room."
+end
+
+function commands.merchant(player)
+	local npc = Game.createNpc("Forsena Merchant", near(player, 2, 0), true, true)
+	if not npc then
+		return "No room."
+	end
+	fixtures[#fixtures + 1] = npc:getId()
+	return "Say hi, then trade. !forsena clear removes the merchant."
 end
 
 function commands.clear(player)

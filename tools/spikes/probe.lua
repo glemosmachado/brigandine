@@ -417,6 +417,13 @@ if firstBoot then
 		check("dungeon.stoneFells", stone ~= nil and D.useStone(o, stone) and C.isFallen(o, "kingdom1") and Tile(stone):getItemById(D.STONE_ID) == nil)
 		check("dungeon.fallenKingdomClosed", not D.enter(o, "test", at(-4, 4)))
 		D.reset(o)
+		check("dungeon.resetAfterFallClears", D.run(o) == nil)
+		local merchant = Game.createNpc("Forsena Merchant", at(-6, 6), true, true)
+		check("merchant.spawns", merchant ~= nil and ItemType(266):getName() == "health potion" and ItemType(3447):getName() == "arrow", merchant and (ItemType(266):getName() .. " " .. ItemType(3447):getName()))
+		if merchant then
+			merchant:remove()
+		end
+		D.reset(o)
 		D.leave(o)
 		o:remove()
 	end
