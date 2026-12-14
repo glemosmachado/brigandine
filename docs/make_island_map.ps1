@@ -10,7 +10,7 @@ $baseX = 32096; $baseY = 32096
 $size = 32
 
 # $tiles[z]["x,y"] = list of item ids, the first one is the ground.
-$tiles = @{ 7 = @{}; 6 = @{} }
+$tiles = @{ 7 = @{}; 6 = @{}; 5 = @{} }
 function Ground($z, $x, $y, $id) { $tiles[$z]["$x,$y"] = New-Object System.Collections.ArrayList; [void]$tiles[$z]["$x,$y"].Add($id) }
 function Put($z, $x, $y, $id) { [void]$tiles[$z]["$x,$y"].Add($id) }
 
@@ -26,6 +26,29 @@ for ($x = 0; $x -lt $size; $x++) {
 		} else {
 			Ground 7 $x $y (4597 + (($x * 3 + $y) % 5))
 		}
+	}
+}
+
+# Coastline: the sea border pieces (editor border id 5) on grass tiles that touch water.
+function Wet($x, $y) { $t = $tiles[7]["$x,$y"]; return ($null -eq $t) -or ($t[0] -ge 4597 -and $t[0] -le 4614) }
+for ($x = 0; $x -lt $size; $x++) {
+	for ($y = 0; $y -lt $size; $y++) {
+		if (Wet $x $y) { continue }
+		$n = Wet $x ($y - 1); $s = Wet $x ($y + 1); $w = Wet ($x - 1) $y; $e = Wet ($x + 1) $y
+		$used = @{}
+		if ($s -and $e) { Put 7 $x $y 4637; $used.s = $used.e = 1 }
+		if ($s -and $w -and -not $used.s) { Put 7 $x $y 4638; $used.s = $used.w = 1 }
+		if ($n -and $e -and -not $used.n -and -not $used.e) { Put 7 $x $y 4639; $used.n = $used.e = 1 }
+		if ($n -and $w -and -not $used.n -and -not $used.w) { Put 7 $x $y 4640; $used.n = $used.w = 1 }
+		if ($s -and -not $used.s) { Put 7 $x $y 4633 }
+		if ($w -and -not $used.w) { Put 7 $x $y 4634 }
+		if ($n -and -not $used.n) { Put 7 $x $y 4635 }
+		if ($e -and -not $used.e) { Put 7 $x $y 4636 }
+		# Corners: water only diagonally.
+		if (-not $s -and -not $e -and (Wet ($x + 1) ($y + 1))) { Put 7 $x $y 4641 }
+		if (-not $s -and -not $w -and (Wet ($x - 1) ($y + 1))) { Put 7 $x $y 4642 }
+		if (-not $n -and -not $e -and (Wet ($x + 1) ($y - 1))) { Put 7 $x $y 4643 }
+		if (-not $n -and -not $w -and (Wet ($x - 1) ($y - 1))) { Put 7 $x $y 4644 }
 	}
 }
 
@@ -48,6 +71,8 @@ foreach ($z in 7, 6) {
 		}
 	}
 }
+# Flat roof over the house.
+for ($x = $left; $x -le $right; $x++) { for ($y = $top; $y -le $bottom; $y++) { Ground 5 $x $y 1152 } }
 # Stairs go up to the north; the opening above them leads back down.
 Put 7 9 8 1958
 Put 6 9 8 469
@@ -102,7 +127,7 @@ Emit @(0x0B); Str "$name-monster.xml"
 Emit @(0x17); Str "$name-npc.xml"
 Emit @(0x0D); Str "$name-house.xml"
 Emit @(0x18); Str "$name-zones.xml"
-foreach ($z in 7, 6) {
+foreach ($z in 7, 6, 5) {
 	Node-Start 4; U16 $baseX; U16 $baseY; Emit @($z)
 	foreach ($key in $tiles[$z].Keys) {
 		$x, $y = $key.Split(',')
