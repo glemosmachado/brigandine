@@ -70,16 +70,13 @@ function commands.knight(player)
 end
 
 function commands.bond(player)
-	local ruler = fixture("Forsena Test Ruler", near(player, 4, 0))
-	local guards = { fixture("Forsena Test Enemy", near(player, 4, -2)), fixture("Forsena Test Enemy", near(player, 4, 2)) }
-	if ruler and guards[1] and guards[2] then
-		Forsena.bind(ruler, guards)
-		return "Ruler bound to 2 guards."
-	end
-	return "No room."
+	local ruler = Forsena.startEncounter(player, near(player, 4, 0), { near(player, 4, -2), near(player, 4, 2) })
+	return ruler and "Ruler bound to 2 guards. Being defeated resets it." or "No room."
 end
 
-function commands.clear()
+function commands.clear(player)
+	Forsena.removeEncounter(player)
+	Forsena.forgetSurrendered()
 	for _, id in ipairs(fixtures) do
 		local creature = Creature(id)
 		if creature then

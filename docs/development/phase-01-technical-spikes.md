@@ -36,7 +36,11 @@ Source findings:
 - `onHealthChange` runs only when `damage.origin` is not `ORIGIN_NONE` (`game.cpp`).
 - Summons with the `familiar` flag teleport back when more than 15 tiles away; others are removed beyond 30 (`creature.cpp`, `checkSummonMove`). All are removed with their owner.
 
-Known limits: no recovery of fixtures after restart; surrendered NPC not respawned after restart; combat timer only sees damage to the player and companions; encounter reset on defeat not built.
+Added later the same day (headless pass): fire, energy and death lethal hits and damage over time are cancelled; a surrendered NPC is restored after restart; an unfinished bond encounter resets on recovery and a finished one stays finished.
+
+**Open:** intermittent engine error `[Task::Task]: task context cannot be empty!` during the first companion step (26, 0 and 1 occurrences in three runs; `src/game/scheduling/task.cpp`). Cause unknown; watch for it in the live log with companions out.
+
+Known limits: the combat timer only sees damage to the player and companions; only one surrendered fixture is remembered; combined primary and secondary damage untested.
 
 ## 1.2 Outfit and map pipeline spike
 - [ ] Spawn a test creature with a standard outfit and four palette channels. Compare in client with a matching NPC appearance. Try distinct base outfits and report which channels visibly change.

@@ -70,3 +70,10 @@ function login.onLogin(player)
 	return true
 end
 login:register()
+
+local surrenderedRestore = GlobalEvent("ForsenaRestoreSurrendered")
+function surrenderedRestore.onStartup()
+	Forsena.restoreSurrendered()
+	return true
+end
+surrenderedRestore:register()

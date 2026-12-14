@@ -16,7 +16,7 @@ Copy-Item "$PSScriptRoot\probe.lua" "$Scratch\data-otservbr-global\scripts\zz_pr
 
 & "$MySql\mysql.exe" -uroot -e 'drop database if exists otserv_spike; create database otserv_spike'
 cmd /c "$MySql\mysqldump.exe -uroot otserv | $MySql\mysql.exe -uroot otserv_spike"
-& "$MySql\mysql.exe" -uroot otserv_spike -e "delete from global_storage where ``key``=900001; delete from kv_store where key_name like 'forsena.%'"
+& "$MySql\mysql.exe" -uroot otserv_spike -e "delete from global_storage where ``key``=900001; delete from kv_store where key_name like 'forsena%'"
 
 foreach ($boot in 1, 2) {
 	$out = "$Scratch\boot$boot.log"

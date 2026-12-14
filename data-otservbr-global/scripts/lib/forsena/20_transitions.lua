@@ -43,6 +43,7 @@ local function recover(creatureId)
 	destination:sendMagicEffect(CONST_ME_TELEPORT)
 	Forsena.Companions.revive(creature)
 	Forsena.Companions.restore(creature)
+	Forsena.resetEncounter(creature)
 	Forsena.recoveries = Forsena.recoveries + 1
 end
 
@@ -74,6 +75,7 @@ local function finishSurrender(creatureId, winnerId)
 	knight:say("I yield.", TALKTYPE_MONSTER_SAY)
 	knight:remove()
 	Game.createNpc("Forsena Surrendered Knight", position, true, true)
+	kv.scoped("forsena"):set("surrendered", position.x .. "," .. position.y .. "," .. position.z)
 	Forsena.surrenders = Forsena.surrenders + 1
 
 	local winner = winnerId and Player(winnerId)
@@ -113,4 +115,80 @@ function Forsena.livingGuards(ruler)
 		end
 	end
 	return count
+end
+
+-- Call on startup: puts surrendered NPCs back where they were.
+function Forsena.restoreSurrendered()
+	local saved = kv.scoped("forsena"):get("surrendered")
+	local x, y, z = tostring(saved or ""):match("(%d+),(%d+),(%d+)")
+	if not x or Npc("Forsena Surrendered Knight") then
+		return false
+	end
+	return Game.createNpc("Forsena Surrendered Knight", Position(tonumber(x), tonumber(y), tonumber(z)), true, true) ~= nil
+end
+
+function Forsena.forgetSurrendered()
+	kv.scoped("forsena"):set("surrendered", "")
+	local npc = Npc("Forsena Surrendered Knight")
+	if npc then
+		npc:remove()
+	end
+end
+
+-- Encounters ------------------------------------------------------------------
+-- One unfinished royal-bond encounter per owner. Losing resets it; a dead ruler
+-- means it is finished and is left alone.
+
+local encounters = {}
+
+local function spawnEncounter(encounter)
+	local ruler = Game.createMonster("Forsena Test Ruler", encounter.rulerPosition, true, true)
+	if not ruler then
+		return nil
+	end
+	local guards = {}
+	for _, position in ipairs(encounter.guardPositions) do
+		guards[#guards + 1] = Game.createMonster("Forsena Test Enemy", position, true, true)
+	end
+	Forsena.bind(ruler, guards)
+	encounter.ruler = ruler:getId()
+	encounter.guards = bonds[ruler:getId()]
+	return ruler
+end
+
+function Forsena.removeEncounter(owner)
+	local key = Forsena.ownerKey(owner)
+	local encounter = encounters[key]
+	if not encounter then
+		return
+	end
+	for _, id in ipairs({ encounter.ruler, unpack(encounter.guards) }) do
+		local creature = Creature(id)
+		if creature then
+			creature:remove()
+		end
+	end
+	bonds[encounter.ruler] = nil
+	encounters[key] = nil
+end
+
+function Forsena.startEncounter(owner, rulerPosition, guardPositions)
+	Forsena.removeEncounter(owner)
+	local encounter = { rulerPosition = rulerPosition, guardPositions = guardPositions }
+	local ruler = spawnEncounter(encounter)
+	if ruler then
+		encounters[Forsena.ownerKey(owner)] = encounter
+	end
+	return ruler, encounter
+end
+
+function Forsena.resetEncounter(owner)
+	local key = Forsena.ownerKey(owner)
+	local encounter = encounters[key]
+	local ruler = encounter and Creature(encounter.ruler)
+	if not ruler or ruler:getHealth() <= 0 then
+		return false
+	end
+	Forsena.removeEncounter(owner)
+	return Forsena.startEncounter(owner, encounter.rulerPosition, encounter.guardPositions) ~= nil
 end

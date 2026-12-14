@@ -49,6 +49,7 @@ steps[#steps + 1] = function()
 	check("persist.gameStorageIsVolatile", Game.getStorageValue(900000) == -1, "Game.getStorageValue=" .. tostring(Game.getStorageValue(900000)))
 	check("persist.dbGlobalStorage", getGlobalStorage(900001) == 1, getGlobalStorage(900001))
 	check("persist.kv", kv.scoped("forsena"):get("probe") == 1, kv.scoped("forsena"):get("probe"))
+	check("persist.surrenderedNpc", Npc("Forsena Surrendered Knight") ~= nil)
 end
 
 if firstBoot then
@@ -148,9 +149,7 @@ if firstBoot then
 			check("surrender.resolvedOnce", Forsena.surrenders == 1 and not Creature(id), Forsena.surrenders)
 			local npc = Npc("Forsena Surrendered Knight")
 			check("surrender.npcSpawned", npc ~= nil)
-			if npc then
-				npc:remove()
-			end
+			saveServer()
 		end, 600)
 		return 1200
 	end
@@ -168,6 +167,57 @@ if firstBoot then
 		hit(ruler, 300)
 		check("bond.breaks", ruler:getHealth() < 800, ruler:getHealth())
 		ruler:remove()
+	end
+
+	-- Elemental and damage-over-time lethal hits (the latter with no attacker).
+	for _, case in ipairs({ { "fire", COMBAT_FIREDAMAGE }, { "energy", COMBAT_ENERGYDAMAGE }, { "death", COMBAT_DEATHDAMAGE } }) do
+		steps[#steps + 1] = function()
+			local dummy = Game.createMonster("Forsena Test Enemy", at(0, 4), true, true)
+			local id = dummy:getId()
+			dummy:registerEvent("ForsenaProbeCheckpoint")
+			doTargetCombatHealth(0, dummy, case[2], -100000, -100000, CONST_ME_NONE)
+			check("lethal." .. case[1], alive(id))
+			addEvent(function()
+				if Creature(id) then
+					Creature(id):remove()
+				end
+			end, 400)
+			return 600
+		end
+	end
+
+	local burning
+	steps[#steps + 1] = function()
+		local dummy = Game.createMonster("Forsena Test Enemy", at(0, 4), true, true)
+		burning = dummy:getId()
+		dummy:registerEvent("ForsenaProbeCheckpoint")
+		Forsena.recoveries = 0
+		local condition = Condition(CONDITION_FIRE)
+		condition:addDamage(3, 500, -1000)
+		dummy:addCondition(condition)
+		return 3000
+	end
+
+	steps[#steps + 1] = function()
+		check("lethal.damageOverTime", alive(burning) and Forsena.recoveries >= 1, Forsena.recoveries)
+		if Creature(burning) then
+			Creature(burning):remove()
+		end
+	end
+
+	steps[#steps + 1] = function()
+		local o = Game.createMonster("Forsena Test Knight", at(10, 10), true, true)
+		local ruler, encounter = Forsena.startEncounter(o, at(10, 14), { at(13, 14), at(7, 14) })
+		local oldRuler = ruler:getId()
+		hit(Creature(encounter.guards[1]), 100000)
+		check("encounter.reset", Forsena.resetEncounter(o) and not Creature(oldRuler))
+		local _, fresh = Forsena.startEncounter(o, at(10, 14), { at(13, 14), at(7, 14) })
+		hit(Creature(fresh.guards[1]), 100000)
+		hit(Creature(fresh.guards[2]), 100000)
+		hit(Creature(fresh.ruler), 100000)
+		check("encounter.finishedStaysFinished", not Forsena.resetEncounter(o))
+		Forsena.removeEncounter(o)
+		o:remove()
 	end
 end
 
