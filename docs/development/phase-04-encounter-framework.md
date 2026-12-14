@@ -1,0 +1,21 @@
+# Phase 4 | Dungeon, Rune Knight and royal encounter framework
+
+Status: planned. Dependencies: Phases 2–3 (tested squad/combat and persistence). Goal: generic encounter pipeline on test map, not 36 bespoke boss scripts.
+
+## Dungeons
+- [ ] Build data-driven room/elite gating: regular respawns independent of permanent mandatory elite IDs; optional rooms and secret hooks; boss access only after mandatory elite conditions. Rune Knight normally fights after defenders, not soft-bond simultaneous adds.
+- [ ] On entry reconcile persisted clears and current fall-count difficulty. Structural variants: new/stronger compositions, additional elites, moderate stat adjustments. Preserve completed IDs and unlocked gates; never require a newly introduced elite behind an already unlocked gate without explicit design resolution. Never change active fight difficulty.
+- [ ] Provide encounter lifecycle and reset: clean unfinished temporary entities on failure, preserve completed elites, restore checkpoint/squad, handle relog and server restart. Ensure leave/reenter cannot lock lowest tier or farm rewards.
+
+## Named knights
+- [ ] Implement death and surrender outcomes using tested events. Surrender may depart or leave same-look NPC; all count as defeat, grant designated companion and configured milestone once. Ensure creature loot/reward duplication cannot occur. Five knights per kingdom, any three unlock ruler.
+- [ ] Implement per-knight post-fall fate: permanently missed, corrupted variant, or authored survivor. Preserve defeated state, handle surrendered NPCs and avoid resurrecting major missed knights. Show pre-conquest warning for irreversible losses.
+- [ ] Use reusable archetype mechanics mapped from verified class roles; named variants via data. Define source/roster fields and validate references.
+
+## Royals
+- [ ] Implement peaceful ruler NPC and pre-fight negotiation transition; spawn hostile boss and bound guard squad. Fixed core plus at most two adaptive reinforcements. Distinct aura/feedback while invulnerable, clear message at bond break; ensure every living designated guard counted.
+- [ ] Royal fight resets fully if unfinished; no damage bypass from summons/conditions/combined attacks. Once defeated, ruler remains dead and stone becomes interactable. Stone finalization uses Phase 2 system. No ruler surrender.
+- [ ] Test tier 0–5 compositions, guard death in simultaneous hits, missing/orphan guard, boss kill before guard prohibited, interruption between ruler death and stone interaction. Test extreme and mixed squad roles and dungeon endurance.
+
+## Exit gate
+One complete fixture dungeon and one royal fixture work with persistent mandatory clears, ordinary respawns, all knight defeat outcomes, three-of-five gate, hard-bond boss, irreversible fall and corruption/miss hooks. Save/restart, retry and altered conquest tier all pass; no one-time rewards duplicate. Document map/arena requirements and content authoring checklist for Phase 6.
