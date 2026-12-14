@@ -44,6 +44,7 @@ local function recover(creatureId)
 	Forsena.Companions.revive(creature)
 	Forsena.Companions.restore(creature)
 	Forsena.resetEncounter(creature)
+	Forsena.Dungeon.reset(creature)
 	Forsena.recoveries = Forsena.recoveries + 1
 end
 
@@ -77,6 +78,7 @@ local function finishSurrender(creatureId, winnerId)
 	Game.createNpc("Forsena Surrendered Knight", position, true, true)
 	kv.scoped("forsena"):set("surrendered", position.x .. "," .. position.y .. "," .. position.z)
 	Forsena.surrenders = Forsena.surrenders + 1
+	Forsena.Dungeon.bossSurrendered(creatureId)
 
 	local winner = winnerId and Player(winnerId)
 	if winner and Forsena.claim(winner, "testknight") then

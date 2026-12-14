@@ -19,7 +19,7 @@ end
 local commands = {}
 
 function commands.help(player)
-	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
+	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [leave] | element [fire|water|wind|earth|light|dark|respec]\n!forsena sanctuary home|gate\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
 end
 
 function commands.squad(player, args)
@@ -104,12 +104,40 @@ function commands.checkpoint(player, args)
 end
 
 function commands.outfit(player, args)
-	local monster = fixture("Forsena Test Knight", near(player, 2, 0))
-	if not monster then
+	local outfit = { lookType = tonumber(args[6]) or 128, lookHead = tonumber(args[2]) or 94, lookBody = tonumber(args[3]) or 0, lookLegs = tonumber(args[4]) or 114, lookFeet = tonumber(args[5]) or 132 }
+	local monster = fixture("Forsena Test Knight", near(player, 2, -1))
+	local npc = Game.createNpc("Forsena Palette Npc", near(player, 2, 1), true, true)
+	if not monster or not npc then
 		return "No room."
 	end
-	monster:setOutfit({ lookType = 128, lookHead = tonumber(args[2]) or 94, lookBody = tonumber(args[3]) or 94, lookLegs = tonumber(args[4]) or 94, lookFeet = tonumber(args[5]) or 94 })
-	return "Compare the four colour channels, then !forsena clear."
+	fixtures[#fixtures + 1] = npc:getId()
+	monster:setOutfit(outfit)
+	npc:setOutfit(outfit)
+	return "Monster north, NPC south. Compare head, body, legs, feet, then !forsena clear."
+end
+
+function commands.dungeon(player, args)
+	if args[2] == "leave" then
+		return Forsena.Dungeon.leave(player) and "Left the dungeon." or "Not in a dungeon."
+	end
+	local ok, reason = Forsena.Dungeon.enter(player, "test")
+	return ok and "Dungeon spawned to the east. Clear both elites to bring out the knight." or reason
+end
+
+function commands.element(player, args)
+	local Elements = Forsena.Elements
+	local ok, reason
+	if args[2] == "respec" then
+		ok, reason = Elements.respec(player)
+	elseif args[2] then
+		ok, reason = Elements.learn(player, args[2])
+	end
+	local state = "Branch " .. (Elements.branch(player) or "none") .. ", rank " .. Elements.rank(player) .. ", free points " .. Elements.available(player) .. ", companions unlocked " .. Forsena.companionsUnlocked(player)
+	return (ok == false and ("Refused: " .. reason .. ". ") or "") .. state
+end
+
+function commands.sanctuary(player, args)
+	return Forsena.useSanctuary(player, args[2] or "home") and "Sanctuary activated." or "Use home or gate."
 end
 
 function commands.xp(player, args)

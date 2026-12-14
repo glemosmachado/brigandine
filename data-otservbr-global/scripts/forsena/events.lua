@@ -77,3 +77,10 @@ function surrenderedRestore.onStartup()
 	return true
 end
 surrenderedRestore:register()
+
+local eliteDeath = CreatureEvent("ForsenaEliteDeath")
+function eliteDeath.onDeath(creature)
+	Forsena.Dungeon.eliteDied(creature:getId())
+	return true
+end
+eliteDeath:register()

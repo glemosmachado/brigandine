@@ -263,6 +263,55 @@ if firstBoot then
 		saveServer()
 		return 4000
 	end
+
+	-- Progression and dungeon, on a monster stand-in.
+	local hero
+	steps[#steps + 1] = function()
+		local o = Game.createMonster("Forsena Test Ruler", at(-8, 14), true, true)
+		hero = o:getId()
+		local C, E, D = Forsena.Campaign, Forsena.Elements, Forsena.Dungeon
+		check("dungeon.needsCampaign", not D.enter(o, "test"))
+		C.start(o)
+		check("element.noPoints", not E.learn(o, "fire"))
+		check("milestone.once", Forsena.awardMilestone(o, "x") and not Forsena.awardMilestone(o, "x") and Forsena.pointsEarned(o) == 1)
+		check("element.learn", E.learn(o, "fire") and E.available(o) == 0)
+		Forsena.awardMilestone(o, "y")
+		check("element.oneBranch", not E.learn(o, "wind"))
+		check("element.respec", E.respec(o) and E.available(o) == 2 and E.learn(o, "wind"))
+		check("sanctuary.ids", Forsena.useSanctuary(o, "gate") and not Forsena.useSanctuary(o, "nowhere"))
+		check("dungeon.enter", D.enter(o, "test", at(0, 14)) and #D.run(o).creatures == 3 and not D.run(o).boss)
+		-- creatures: 1 regular, 2 and 3 elites
+		hit(Creature(D.run(o).creatures[2]), 100000)
+		return 1000
+	end
+
+	steps[#steps + 1] = function()
+		local o, D = Creature(hero), Forsena.Dungeon
+		check("dungeon.eliteStored", Forsena.get(o, "elite.test.gate") == true and not D.run(o).boss)
+		D.reset(o)
+		check("dungeon.eliteStaysDead", #D.run(o).creatures == 2 and not D.run(o).boss, #D.run(o).creatures)
+		hit(Creature(D.run(o).creatures[2]), 100000)
+		return 1000
+	end
+
+	steps[#steps + 1] = function()
+		local o, D = Creature(hero), Forsena.Dungeon
+		local boss = D.run(o).boss
+		check("dungeon.bossAfterElites", boss ~= nil and alive(boss))
+		if boss then
+			hit(Creature(boss), 100000)
+		end
+		return 1000
+	end
+
+	steps[#steps + 1] = function()
+		local o, C, D = Creature(hero), Forsena.Campaign, Forsena.Dungeon
+		check("dungeon.knightRecorded", C.knightOutcome(o, "kingdom1", 1) == "stayed" and Forsena.companionsUnlocked(o) == 1, C.knightOutcome(o, "kingdom1", 1))
+		D.reset(o)
+		check("dungeon.bossNeverRepeats", not D.run(o).boss and #D.run(o).creatures == 1, #D.run(o).creatures)
+		D.leave(o)
+		o:remove()
+	end
 end
 
 local checkpoint = CreatureEvent("ForsenaProbeCheckpoint")

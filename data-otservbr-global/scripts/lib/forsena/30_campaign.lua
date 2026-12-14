@@ -99,6 +99,8 @@ function Campaign.defeatKnight(owner, kingdom, knight, outcome)
 		return false, "already defeated"
 	end
 	Forsena.set(owner, knightKey(kingdom, knight), outcome)
+	Forsena.awardMilestone(owner, knightKey(kingdom, knight))
+	Forsena.unlockCompanion(owner, knightKey(kingdom, knight))
 	return true
 end
 
@@ -195,7 +197,7 @@ end
 
 -- Clears only Forsena keys of this owner. Characters, items and accounts stay.
 function Campaign.reset(owner)
-	local keys = { "intro", "schema", "noGain", "sanctuary", "squad", "down1", "down2", "down3", "bulnoil", "ouroboros" }
+	local keys = { "intro", "schema", "noGain", "sanctuary", "squad", "down1", "down2", "down3", "bulnoil", "ouroboros", "element.branch", "element.rank" }
 	for _, kingdom in ipairs(Campaign.KINGDOMS) do
 		keys[#keys + 1] = "stone." .. kingdom
 		keys[#keys + 1] = "ruler." .. kingdom

@@ -1,0 +1,130 @@
+-- Data-driven dungeon: regular monsters respawn, elites stay dead, and the
+-- knight appears only when every elite is cleared.
+Forsena = Forsena or {}
+local Dungeon = {}
+Forsena.Dungeon = Dungeon
+
+-- Placeholder layout on the blank island. Offsets are from the entrance.
+Dungeon.defs = {
+	test = {
+		kingdom = "kingdom1",
+		knight = 1,
+		regular = { { "Forsena Test Enemy", 3, -3 } },
+		elites = { { id = "test.gate", monster = "Forsena Test Enemy", 4, 0 }, { id = "test.hall", monster = "Forsena Test Enemy", 4, 3 } },
+		boss = { "Forsena Test Knight", 7, 0 },
+	},
+}
+
+local runs = {} -- owner key -> run
+local elites = {} -- creature id -> { key, id }
+
+local function spawn(run, name, dx, dy)
+	local origin = run.origin
+	local monster = Game.createMonster(name, Position(origin.x + dx, origin.y + dy, origin.z), true, true)
+	if monster then
+		run.creatures[#run.creatures + 1] = monster:getId()
+	end
+	return monster
+end
+
+local function elitesCleared(owner, def)
+	for _, elite in ipairs(def.elites) do
+		if not Forsena.get(owner, "elite." .. elite.id) then
+			return false
+		end
+	end
+	return true
+end
+
+local function trySpawnBoss(owner, run)
+	local def = Dungeon.defs[run.def]
+	if run.boss or Forsena.Campaign.knightOutcome(owner, def.kingdom, def.knight) or not elitesCleared(owner, def) then
+		return
+	end
+	local boss = spawn(run, def.boss[1], def.boss[2], def.boss[3])
+	run.boss = boss and boss:getId()
+end
+
+function Dungeon.run(owner)
+	return runs[Forsena.ownerKey(owner)]
+end
+
+function Dungeon.leave(owner)
+	local key = Forsena.ownerKey(owner)
+	local run = runs[key]
+	if not run then
+		return false
+	end
+	for _, id in ipairs(run.creatures) do
+		elites[id] = nil
+		local creature = Creature(id)
+		if creature then
+			creature:remove()
+		end
+	end
+	runs[key] = nil
+	Forsena.Companions.revive(owner)
+	return true
+end
+
+function Dungeon.enter(owner, defId, origin)
+	local def = Dungeon.defs[defId]
+	if not def or not Forsena.Campaign.isStarted(owner) then
+		return false, "unknown dungeon or campaign not started"
+	end
+	if Forsena.Campaign.isFallen(owner, def.kingdom) then
+		return false, "kingdom has fallen"
+	end
+	Dungeon.leave(owner)
+	local key = Forsena.ownerKey(owner)
+	local run = { def = defId, origin = origin or owner:getPosition(), owner = owner:getId(), creatures = {} }
+	runs[key] = run
+	for _, regular in ipairs(def.regular) do
+		spawn(run, regular[1], regular[2], regular[3])
+	end
+	for _, elite in ipairs(def.elites) do
+		if not Forsena.get(owner, "elite." .. elite.id) then
+			local monster = spawn(run, elite.monster, elite[1], elite[2])
+			if monster then
+				monster:registerEvent("ForsenaEliteDeath")
+				elites[monster:getId()] = { key = key, id = elite.id }
+			end
+		end
+	end
+	trySpawnBoss(owner, run)
+	return true
+end
+
+function Dungeon.eliteDied(creatureId)
+	local elite = elites[creatureId]
+	if not elite then
+		return
+	end
+	elites[creatureId] = nil
+	local run = runs[elite.key]
+	local owner = run and Creature(run.owner)
+	if owner and Forsena.Campaign.defeatElite(owner, elite.id) then
+		trySpawnBoss(owner, run)
+	end
+end
+
+function Dungeon.bossSurrendered(creatureId)
+	for _, run in pairs(runs) do
+		local owner = run.boss == creatureId and Creature(run.owner)
+		if owner then
+			local def = Dungeon.defs[run.def]
+			Forsena.Campaign.defeatKnight(owner, def.kingdom, def.knight, "stayed")
+			run.boss = nil
+		end
+	end
+end
+
+-- After a defeat: unfinished enemies reset, cleared elites stay cleared.
+function Dungeon.reset(owner)
+	local run = Dungeon.run(owner)
+	if not run then
+		return false
+	end
+	local defId, origin = run.def, run.origin
+	return Dungeon.enter(owner, defId, origin)
+end
