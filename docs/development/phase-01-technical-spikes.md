@@ -13,6 +13,31 @@ Status: ready. Dependency: Phase 0. Goal: prove the difficult Canary-specific me
 - Registry: `../technical/storage-keys.md`.
 - Open: the repository is public. `key.pem` provenance unverified.
 
+### 1.3 to 1.5 evidence (2026-12-13): code done, awaiting local verification
+
+Headless: `powershell -File tools\spikes\run.ps1` (scratch server and database; monsters stand in for players). In-game steps: `phase-01-test-guide.md`. Boxes stay unticked until those pass.
+
+| Spike | Headless result | Still needs a player |
+|---|---|---|
+| Three companions, rank 100/75/50 health | pass | player-owned attacks, pathfinding, corridor, relog |
+| Support healing, follow after teleport, cleanup | pass | |
+| Downed state, sanctuary revive, no revive by swapping | pass | persistence through logout (player KV) |
+| Lethal damage cancelled, recovered once, repeated hits | pass, monster stand-in, physical only | player death, elements, damage over time |
+| Surrender resolved once, NPC left behind | pass | companion + player hits, reward once, no corpse |
+| Royal bond immune until last guard dies | pass | all damage sources, encounter reset |
+| Persistence across restart | `kv` and DB `global_storage` persist; `Game.setStorageValue` does **not** | player storage |
+| Quest log, modal, XP/skill switch, outfit colours | loads without errors | all behaviour |
+
+Source findings:
+
+- The only one-summon limit found for players is in `Player:CreateFamiliarSpell` (`data/libs/functions/player.lua`). `Game.createMonster(..., master)` adds summons without one.
+- A summon damages monsters only if its master is a player (`src/creatures/combat/combat.cpp`, `canDoCombat`).
+- `onPrepareDeath(creature, killer, realDamage)` must return `true` to allow death. Returning nothing cancels it (`luascript.cpp`, `callFunction`).
+- `onHealthChange` runs only when `damage.origin` is not `ORIGIN_NONE` (`game.cpp`).
+- Summons with the `familiar` flag teleport back when more than 15 tiles away; others are removed beyond 30 (`creature.cpp`, `checkSummonMove`). All are removed with their owner.
+
+Known limits: no recovery of fixtures after restart; surrendered NPC not respawned after restart; combat timer only sees damage to the player and companions; encounter reset on defeat not built.
+
 ## 1.2 Outfit and map pipeline spike
 - [ ] Spawn a test creature with a standard outfit and four palette channels. Compare in client with a matching NPC appearance. Try distinct base outfits and report which channels visibly change.
 - [ ] Verify client protocol/assets and RME (or a compatible editor) can load/save a small OTBM with town, spawn files and walkable test positions. Keep original blank map backup. If blocked, use generated test arena, but leave production map gate open.

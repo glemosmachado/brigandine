@@ -35,6 +35,11 @@ Nothing found in either loaded pack, `src/` constants or the database uses it. S
 
 Each key, when assigned, records: type, unset meaning, scope, reset behaviour.
 
+Assigned (spikes): player storage `908000` = test quest step (number, -1 unset); mission id `61000`.
+Player KV scope `forsena`: `squad`, `down1`-`down3`, `reward.*`, `sanctuary`, `checkpoint`, `noGain`. Server KV: `forsena.probe` (scratch database only).
+
+Persistence test: `kv` and DB `global_storage` survive a restart; `Game.setStorageValue` is an in-memory table and does not.
+
 Whether storage values or the KV store (`player:kv()`, `kv.scoped()`, table `kv_store`) should hold campaign state is **not decided**. Task 1.5 tests restart persistence; prefix KV scopes with `forsena`.
 
 ## Action and unique IDs

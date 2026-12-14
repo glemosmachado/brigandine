@@ -5,7 +5,7 @@ Status as of 2026-12-13: Phase 0 complete per existing project record; Phases 1�
 | Phase | Scope | Dependencies | Status |
 |---|---|---|---|
 | 0 | Clean Canary foundation | Existing repo | Complete (recorded) |
-| 1 | Technical risk spikes and contracts | 0 | In progress (1.1 done) |
+| 1 | Technical risk spikes and contracts | 0 | 1.1 done; 1.3–1.5 awaiting local verification; 1.2 map editor open |
 | 2 | Campaign state, persistence, checkpoints, progression | 1 | Planned |
 | 3 | Classes, combat, elements, companions, equipment/economy | 1–2; verified class tree for final classes | Planned |
 | 4 | Dungeon, knight and royal encounter framework | 2–3 | Planned |
