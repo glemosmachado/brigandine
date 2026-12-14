@@ -32,3 +32,4 @@ At least representative melee/ranged/support archetypes plus final verified clas
 Added 2026-12-14: placeholder element bonus (+5% per rank, own element only), active only against `Forsena Test Enemy`. The maths passes headlessly; the damage event is untested (test 31). Class tree research: `../design/class-tree-research.md` (unverified, one source).
 `!forsena tree` opens the element tree as a native window (untested, test 40).
 `!forsena merchant` spawns a test supply merchant (potions, arrows, bolts) with placeholder prices. It spawns headlessly; buying is untested (test 41).
+All-front, all-damage, all-support, mixed and downed squads pass headlessly. Sanctuaries, dungeon entry/exit and finale are refused during combat so they cannot be used to revive mid-fight. A shrine object sets the return point (tests 47-49).

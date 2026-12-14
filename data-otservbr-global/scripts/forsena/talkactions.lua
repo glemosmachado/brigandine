@@ -19,7 +19,7 @@ end
 local commands = {}
 
 function commands.help(player)
-	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [2-6|leave] | finale | element [fire|water|wind|earth|light|dark|respec] | tree | merchant\n!forsena sanctuary home|gate\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
+	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [2-6|leave] | finale | element [fire|water|wind|earth|light|dark|respec] | tree | merchant | shrine\n!forsena sanctuary home|gate\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
 end
 
 function commands.squad(player, args)
@@ -89,7 +89,28 @@ function commands.merchant(player)
 	return "Say hi, then trade. !forsena clear removes the merchant."
 end
 
+local shrines = {}
+
+function commands.shrine(player)
+	local position = near(player, 1, 0)
+	local shrine = Game.createItem(Forsena.SHRINE_ID, 1, position)
+	if not shrine then
+		return "No room."
+	end
+	shrine:setActionId(Forsena.SHRINE_AID)
+	shrines[#shrines + 1] = position
+	return "Use the shrine to set your return point. !forsena clear removes it."
+end
+
 function commands.clear(player)
+	for _, position in ipairs(shrines) do
+		local tile = Tile(position)
+		local shrine = tile and tile:getItemById(Forsena.SHRINE_ID)
+		if shrine then
+			shrine:remove()
+		end
+	end
+	shrines = {}
 	Forsena.removeEncounter(player)
 	Forsena.Dungeon.cleanup(player)
 	Forsena.forgetSurrendered()
@@ -127,6 +148,9 @@ function commands.outfit(player, args)
 end
 
 function commands.dungeon(player, args)
+	if not Forsena.canManageSquad(player) then
+		return "Not during combat."
+	end
 	if args[2] == "leave" then
 		return Forsena.Dungeon.leave(player) and "Left the dungeon." or "Not in a dungeon."
 	end
@@ -136,6 +160,9 @@ function commands.dungeon(player, args)
 end
 
 function commands.finale(player)
+	if not Forsena.canManageSquad(player) then
+		return "Not during combat."
+	end
 	local ok, result = Forsena.Dungeon.finale(player)
 	return ok and result .. " waits to the east." or result
 end
@@ -181,7 +208,7 @@ function commands.element(player, args)
 end
 
 function commands.sanctuary(player, args)
-	return Forsena.useSanctuary(player, args[2] or "home") and "Sanctuary activated." or "Use home or gate."
+	return Forsena.useSanctuary(player, args[2] or "home") and "Sanctuary activated." or "Use home or gate, and not during combat."
 end
 
 function commands.xp(player, args)

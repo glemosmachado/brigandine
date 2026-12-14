@@ -509,6 +509,45 @@ if firstBoot then
 		D.cleanup(o)
 		o:remove()
 	end
+
+	-- Squad mixes, with a slot downed, and the combat lock on sanctuaries.
+	steps[#steps + 1] = function()
+		local S = Forsena.Companions
+		local o = Game.createMonster("Forsena Test Ruler", at(-8, 8), true, true)
+		local function health(roles)
+			S.summon(o, roles)
+			local out = {}
+			for slot = 1, 3 do
+				local member = S.members(o)[slot]
+				out[#out + 1] = member and member:getMaxHealth() or 0
+			end
+			return table.concat(out, "/")
+		end
+		for _, case in ipairs({
+			{ "front", { "front", "front", "front" }, "2000/1500/1000" },
+			{ "damage", { "damage", "damage", "damage" }, "900/675/450" },
+			{ "support", { "support", "support", "support" }, "1000/750/500" },
+			{ "mixed", { "front", "damage", "support" }, "2000/900/1000" },
+		}) do
+			local got = health(case[2])
+			check("squadMix." .. case[1], got == case[3], got)
+		end
+		Forsena.set(o, "down2", true)
+		local got = health({ "front", "front", "front" })
+		check("squadMix.downedKeepsRanks", got == "2000/0/1000", got)
+		Forsena.set(o, "down1", true)
+		Forsena.set(o, "down3", true)
+		check("squadMix.allDown", health({ "front", "damage", "support" }) == "0/0/0")
+		Forsena.markCombat(o)
+		check("shrine.lockedInCombat", not Forsena.activateShrine(o) and not Forsena.useSanctuary(o, "home") and S.isDown(o, 1))
+		S.dismiss(o)
+		o:remove()
+		local rested = Game.createMonster("Forsena Test Ruler", at(-8, 11), true, true)
+		Forsena.set(rested, "down1", true)
+		check("shrine.revives", Forsena.activateShrine(rested) and not S.isDown(rested, 1) and Forsena.get(rested, "sanctuary") ~= nil)
+		check("shrine.item", Game.createItem(Forsena.SHRINE_ID, 1, at(-8, 12)) ~= nil and not ItemType(Forsena.SHRINE_ID):isMovable())
+		rested:remove()
+	end
 end
 
 local checkpoint = CreatureEvent("ForsenaProbeCheckpoint")

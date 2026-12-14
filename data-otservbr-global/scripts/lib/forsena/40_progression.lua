@@ -102,7 +102,7 @@ Forsena.sanctuaries = {
 
 function Forsena.useSanctuary(owner, id)
 	local position = Forsena.sanctuaries[id]
-	if not position then
+	if not position or not Forsena.canManageSquad(owner) then
 		return false
 	end
 	Forsena.set(owner, "sanctuary", position.x .. "," .. position.y .. "," .. position.z)
@@ -121,4 +121,18 @@ function Elements.modify(attacker, damage, combatType)
 	end
 	-- incoming damage is negative
 	return damage - math.floor(math.abs(damage) * Elements.rank(attacker) * Elements.BONUS_PER_RANK)
+end
+
+-- A sanctuary object: you wake where you stood when you used it. Refused in combat.
+Forsena.SHRINE_ID = 10225
+Forsena.SHRINE_AID = 61003
+
+function Forsena.activateShrine(owner)
+	if not Forsena.canManageSquad(owner) then
+		return false
+	end
+	local position = owner:getPosition()
+	Forsena.set(owner, "sanctuary", position.x .. "," .. position.y .. "," .. position.z)
+	Forsena.Companions.revive(owner)
+	return true
 end

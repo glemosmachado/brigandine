@@ -135,3 +135,16 @@ function stone.onUse(player, item)
 end
 stone:aid(Forsena.Dungeon.STONE_AID)
 stone:register()
+
+local shrine = Action()
+function shrine.onUse(player)
+	if Forsena.activateShrine(player) then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Sanctuary activated. Your companions may return.")
+		Forsena.Companions.restore(player)
+	else
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Not during combat.")
+	end
+	return true
+end
+shrine:aid(Forsena.SHRINE_AID)
+shrine:register()

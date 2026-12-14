@@ -73,3 +73,5 @@ Prefix temporary monster, NPC, action and event names with `Forsena`.
 Libraries under `scripts/lib` load before the other datapack scripts. These folders are a plan; the first spike confirms the loader picks them up.
 
 Assigned: `aid` `61002` = Rune Stone placeholder (lever) in the test dungeon.
+
+Assigned: `aid` `61003` = sanctuary shrine placeholder.
