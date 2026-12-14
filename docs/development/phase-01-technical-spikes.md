@@ -3,8 +3,15 @@
 Status: ready. Dependency: Phase 0. Goal: prove the difficult Canary-specific mechanics on the blank/test map before building content. Use temporary fixtures and record reproducible results; no final class or kingdom roster needed.
 
 ## 1.1 Baseline and registry
-- [ ] Inspect clean checkout, foundation doc, actual loaded packs, current config and current boot logs. Verify backups and local runtime access. Audit tracked config and key provenance; do not change credentials or repository visibility without permission.
-- [ ] Audit existing storage IDs, actions and names; create actual `docs/technical/storage-keys.md` with allocated ranges only after checking conflicts. Document chosen file placement and load order. Record current commit.
+- [x] Inspect clean checkout, foundation doc, actual loaded packs, current config and current boot logs. Verify backups and local runtime access. Audit tracked config and key provenance; do not change credentials or repository visibility without permission.
+- [x] Audit existing storage IDs, actions and names; create actual `docs/technical/storage-keys.md` with allocated ranges only after checking conflicts. Document chosen file placement and load order. Record current commit.
+
+### 1.1 evidence (2026-12-13, at `e1fa455`): pass, one item for the owner
+
+- Boot of an isolated copy (ports 17171/17172, scratch database): online, 84 problem lines, all listed in `../technical/canary-baseline.md`. The owner also booted the live server.
+- Backups present: `_reference/` (data, datapack, config), DB dumps including `otserv-before-phase1.sql`, original map (183164521 bytes).
+- Registry: `../technical/storage-keys.md`.
+- Open: the repository is public. `key.pem` provenance unverified.
 
 ## 1.2 Outfit and map pipeline spike
 - [ ] Spawn a test creature with a standard outfit and four palette channels. Compare in client with a matching NPC appearance. Try distinct base outfits and report which channels visibly change.
