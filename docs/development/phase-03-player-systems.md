@@ -30,3 +30,4 @@ At least representative melee/ranged/support archetypes plus final verified clas
 `scripts/lib/forsena/40_progression.lua`: element tree structure (one branch, 3 ranks, respec for 100 gold, **no combat effect**) and companion unlock IDs (no creature mapping). All numbers are placeholders. Headless pass; in-game tests 29 in `phase-01-test-guide.md`.
 
 Added 2026-12-14: placeholder element bonus (+5% per rank, own element only), active only against `Forsena Test Enemy`. The maths passes headlessly; the damage event is untested (test 31). Class tree research: `../design/class-tree-research.md` (unverified, one source).
+`!forsena tree` opens the element tree as a native window (untested, test 40).

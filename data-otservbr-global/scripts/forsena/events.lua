@@ -103,3 +103,15 @@ function logout.onLogout(player)
 	return true
 end
 logout:register()
+
+local stone = Action()
+function stone.onUse(player, item, fromPosition)
+	if Forsena.Dungeon.useStone(player, item:getPosition()) then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The Rune Stone breaks. The kingdom falls.")
+	else
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Nothing happens.")
+	end
+	return true
+end
+stone:aid(Forsena.Dungeon.STONE_AID)
+stone:register()

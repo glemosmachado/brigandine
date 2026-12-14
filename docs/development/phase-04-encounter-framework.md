@@ -27,3 +27,4 @@ One complete fixture dungeon and one royal fixture work with persistent mandator
 Added 2026-12-14: boss room with a door that opens when the elites are cleared, and +10% enemy health per fallen kingdom (placeholder). Headless pass; in-game tests 33-34. Damage does not scale yet.
 The test ruler takes the boss room once three knights are beaten and its death records the ruler (headless pass; test 36).
 Enemy damage also scales +10% per fallen kingdom, and the first knight defeat grants 100 gold once. Both are placeholders. The maths and the one-time claim pass headlessly; the damage events and the item grant are untested (tests 37-38).
+After the ruler dies a lever stands in for the Rune Stone; using it destroys the stone (headless pass; the use action itself is untested, test 39).

@@ -77,12 +77,51 @@ local function elitesCleared(owner, def)
 	return true
 end
 
+Dungeon.STONE_ID = 2772 -- PLACEHOLDER: a lever stands in for the Rune Stone
+Dungeon.STONE_AID = 61002
+
+-- The stone can be used once the ruler is dead and until it is destroyed.
+local function placeStone(owner, run, def)
+	local Campaign = Forsena.Campaign
+	if run.stone or not Campaign.isRulerDefeated(owner, def.kingdom) or Campaign.isFallen(owner, def.kingdom) then
+		return
+	end
+	local position = Position(run.origin.x + def.boss[2], run.origin.y + def.boss[3], run.origin.z)
+	local stone = Game.createItem(Dungeon.STONE_ID, 1, position)
+	if stone then
+		stone:setActionId(Dungeon.STONE_AID)
+		run.stone = position
+	end
+end
+
+local function removeStone(run)
+	local tile = run.stone and Tile(run.stone)
+	local stone = tile and tile:getItemById(Dungeon.STONE_ID)
+	if stone then
+		stone:remove()
+	end
+	run.stone = nil
+end
+
+function Dungeon.useStone(owner, position)
+	local run = Forsena.Dungeon.run(owner)
+	if not run or not run.stone or run.stone.x ~= position.x or run.stone.y ~= position.y or run.stone.z ~= position.z then
+		return false
+	end
+	local ok = Forsena.Campaign.destroyStone(owner, Dungeon.defs[run.def].kingdom)
+	if ok then
+		removeStone(run)
+	end
+	return ok
+end
+
 local function trySpawnBoss(owner, run)
 	local def = Dungeon.defs[run.def]
 	if not elitesCleared(owner, def) then
 		return
 	end
 	openDoor(run, def)
+	placeStone(owner, run, def)
 	if run.boss then
 		return
 	end
@@ -119,6 +158,7 @@ function Dungeon.cleanup(owner)
 			creature:remove()
 		end
 	end
+	removeStone(run)
 	for _, position in ipairs(run.walls) do
 		removeWall(position)
 	end
@@ -173,6 +213,7 @@ function Dungeon.eliteDied(creatureId)
 	local owner = run and Creature(run.owner)
 	if owner and elite.ruler then
 		Forsena.Campaign.defeatRuler(owner, Dungeon.defs[run.def].kingdom)
+		placeStone(owner, run, Dungeon.defs[run.def])
 		run.boss = nil
 	elseif owner and Forsena.Campaign.defeatElite(owner, elite.id) then
 		trySpawnBoss(owner, run)

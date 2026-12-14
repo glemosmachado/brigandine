@@ -411,8 +411,12 @@ if firstBoot then
 	steps[#steps + 1] = function()
 		local o, C, D = Creature(lord), Forsena.Campaign, Forsena.Dungeon
 		check("dungeon.rulerRecorded", C.isRulerDefeated(o, "kingdom1"))
+		local stone = D.run(o).stone
+		check("dungeon.stoneAppears", stone ~= nil and Tile(stone):getItemById(D.STONE_ID) ~= nil and not ItemType(D.STONE_ID):isMovable())
+		check("dungeon.stoneWrongTile", not D.useStone(o, at(0, 0)))
+		check("dungeon.stoneFells", stone ~= nil and D.useStone(o, stone) and C.isFallen(o, "kingdom1") and Tile(stone):getItemById(D.STONE_ID) == nil)
+		check("dungeon.fallenKingdomClosed", not D.enter(o, "test", at(-4, 4)))
 		D.reset(o)
-		check("dungeon.rulerNeverRepeats", not D.run(o).boss)
 		D.leave(o)
 		o:remove()
 	end

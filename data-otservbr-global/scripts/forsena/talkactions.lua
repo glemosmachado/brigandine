@@ -19,7 +19,7 @@ end
 local commands = {}
 
 function commands.help(player)
-	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [leave] | element [fire|water|wind|earth|light|dark|respec]\n!forsena sanctuary home|gate\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
+	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [leave] | element [fire|water|wind|earth|light|dark|respec] | tree\n!forsena sanctuary home|gate\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
 end
 
 function commands.squad(player, args)
@@ -123,6 +123,34 @@ function commands.dungeon(player, args)
 	end
 	local ok, reason = Forsena.Dungeon.enter(player, "test")
 	return ok and "Dungeon spawned to the east. Clear both elites to bring out the knight." or reason
+end
+
+function commands.tree(player)
+	local Elements = Forsena.Elements
+	local window = ModalWindow({
+		title = "Element tree (test)",
+		message = "Branch " .. (Elements.branch(player) or "none") .. ", rank " .. Elements.rank(player) .. "/" .. Elements.MAX_RANK .. ", free points " .. Elements.available(player),
+	})
+	for _, name in ipairs({ "fire", "water", "wind", "earth", "light", "dark", "respec" }) do
+		window:addChoice(name == "respec" and "respec (" .. Elements.RESPEC_GOLD .. " gold)" or name, function(who, button)
+			if button.name ~= "Select" then
+				return true
+			end
+			local ok, reason
+			if name == "respec" then
+				ok, reason = Elements.respec(who)
+			else
+				ok, reason = Elements.learn(who, name)
+			end
+			who:sendTextMessage(MESSAGE_EVENT_ADVANCE, ok and "Done. Free points " .. Elements.available(who) or "Refused: " .. reason)
+			return true
+		end)
+	end
+	window:addButton("Select")
+	window:addButton("Close")
+	window:setDefaultEnterButton(0)
+	window:setDefaultEscapeButton(1)
+	window:sendToPlayer(player)
 end
 
 function commands.element(player, args)

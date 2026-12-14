@@ -81,3 +81,5 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 36 | After test 28, beat two more knights with `/campaign Amelia, knight, 1, 2` and `/campaign Amelia, knight, 1, 3`, then `!forsena dungeon` and kill both elites | The ruler is in the boss room; after you kill them, `/campaign Amelia, status` shows the ruler defeated and they do not return | |
 | 37 | First time you beat the dungeon knight (test 28) | You receive 100 gold; never again for that character until a campaign reset | |
 | 38 | Compare hits taken from a dungeon enemy before and after a kingdom falls | About 10% more damage per fallen kingdom | |
+| 39 | After killing the ruler in test 36, use the lever in the boss room | Message says the stone breaks; `/campaign Amelia, status` shows kingdom1 destroyed; the dungeon then refuses entry | |
+| 40 | `!forsena tree`, pick a branch, press Select; open it again and pick respec | Window shows branch, rank and free points; the choice applies; respec takes 100 gold | |
