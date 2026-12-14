@@ -19,7 +19,7 @@ end
 local commands = {}
 
 function commands.help(player)
-	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet\n!forsena modal | quest | corridor\n!forsena xp off|on")
+	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
 end
 
 function commands.squad(player, args)
@@ -109,6 +109,18 @@ end
 function commands.xp(player, args)
 	Forsena.set(player, "noGain", args[2] == "off")
 	return "Experience and skill gain " .. (args[2] == "off" and "off." or "on.")
+end
+
+-- Task 1.5: does the client show per-item attributes?
+function commands.item(player)
+	local item = player:addItem(3264, 1)
+	if not item then
+		return "No room."
+	end
+	item:setAttribute(ITEM_ATTRIBUTE_NAME, "Forsena test blade")
+	item:setAttribute(ITEM_ATTRIBUTE_ATTACK, 61)
+	item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "Attribute probe.")
+	return "Look at the sword in your inventory."
 end
 
 function commands.modal(player)

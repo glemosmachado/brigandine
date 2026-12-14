@@ -42,6 +42,7 @@ function Forsena.claim(owner, reward)
 		return false
 	end
 	Forsena.set(owner, "reward." .. reward, true)
+	Forsena.set(owner, "rewardList", (Forsena.get(owner, "rewardList") or "") .. reward .. ";")
 	return true
 end
 

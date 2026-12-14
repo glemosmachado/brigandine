@@ -50,6 +50,8 @@ steps[#steps + 1] = function()
 	check("persist.dbGlobalStorage", getGlobalStorage(900001) == 1, getGlobalStorage(900001))
 	check("persist.kv", kv.scoped("forsena"):get("probe") == 1, kv.scoped("forsena"):get("probe"))
 	check("persist.surrenderedNpc", Npc("Forsena Surrendered Knight") ~= nil)
+	local p = Game.getOfflinePlayer("Amelia")
+	check("persist.campaign", Forsena.Campaign.isStarted(p) and Forsena.Campaign.fallCount(p) == 1 and Forsena.Campaign.isFallen(p, "kingdom2"), Forsena.Campaign.fallCount(p))
 end
 
 if firstBoot then
@@ -218,6 +220,48 @@ if firstBoot then
 		check("encounter.finishedStaysFinished", not Forsena.resetEncounter(o))
 		Forsena.removeEncounter(o)
 		o:remove()
+	end
+
+	-- Campaign rules on a real (offline) character of the scratch database.
+	steps[#steps + 1] = function()
+		local C = Forsena.Campaign
+		local p = Game.getOfflinePlayer("Amelia")
+		C.reset(p)
+		check("campaign.gatedBeforeStart", not C.defeatKnight(p, "kingdom1", 1, "death"))
+		C.start(p)
+		check("campaign.startOnce", not C.start(p))
+		check("campaign.badIds", not C.defeatKnight(p, "kingdom9", 1, "death") and not C.defeatKnight(p, "kingdom1", 6, "death"))
+		C.defeatKnight(p, "kingdom4", 1, "death")
+		C.defeatKnight(p, "kingdom4", 2, "surrender")
+		check("campaign.rulerLocked", not C.defeatRuler(p, "kingdom4") and not C.destroyStone(p, "kingdom4"))
+		check("campaign.knightOnce", not C.defeatKnight(p, "kingdom4", 1, "stayed"))
+		C.defeatKnight(p, "kingdom4", 3, "stayed")
+		check("campaign.partialNoFall", C.defeatRuler(p, "kingdom4") and C.fallCount(p) == 0)
+		check("campaign.stoneOnce", C.destroyStone(p, "kingdom4") and not C.destroyStone(p, "kingdom4") and C.classTier(p) == 1, C.fallCount(p))
+		check("campaign.questFollows", p:getStorageValue(C.QUEST_STORAGE) == 2, p:getStorageValue(C.QUEST_STORAGE))
+		check("campaign.bossesLocked", not C.defeatBulnoil(p) and not C.defeatOuroboros(p))
+		for _, k in ipairs({ "kingdom6", "kingdom2", "kingdom5", "kingdom1", "kingdom3" }) do
+			for n = 1, 3 do
+				C.defeatKnight(p, k, n, "death")
+			end
+			C.defeatRuler(p, k)
+			C.destroyStone(p, k)
+		end
+		check("campaign.anyOrderSixStones", C.classTier(p) == 6, C.classTier(p))
+		check("campaign.finalOrder", not C.defeatOuroboros(p) and C.defeatBulnoil(p) and C.defeatOuroboros(p))
+		C.defeatElite(p, "probe")
+		Forsena.claim(p, "probe")
+		C.reset(p)
+		check("campaign.reset", not C.isStarted(p) and C.fallCount(p) == 0 and C.defeatedKnights(p, "kingdom4") == 0 and Forsena.claim(p, "probe"))
+		-- leave a state behind for the second boot
+		C.start(p)
+		for n = 1, 3 do
+			C.defeatKnight(p, "kingdom2", n, "death")
+		end
+		C.defeatRuler(p, "kingdom2")
+		C.destroyStone(p, "kingdom2")
+		saveServer()
+		return 4000
 	end
 end
 
