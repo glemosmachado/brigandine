@@ -19,7 +19,7 @@ end
 local commands = {}
 
 function commands.help(player)
-	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
+	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
 end
 
 function commands.squad(player, args)
@@ -59,9 +59,15 @@ function commands.status(player)
 	return #lines > 0 and table.concat(lines, ", ") or "No squad."
 end
 
-function commands.dummy(player)
-	fixture("Forsena Test Enemy", near(player, 3, 0))
-	return "Enemy spawned."
+function commands.dummy(player, args)
+	local wanted = math.min(tonumber(args[2]) or 1, 8)
+	local spawned = 0
+	for i = 1, wanted do
+		if fixture("Forsena Test Enemy", near(player, 3, (i % 5) - 2)) then
+			spawned = spawned + 1
+		end
+	end
+	return "Enemies spawned: " .. spawned
 end
 
 function commands.knight(player)
