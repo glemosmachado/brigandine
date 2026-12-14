@@ -312,6 +312,44 @@ if firstBoot then
 		D.leave(o)
 		o:remove()
 	end
+
+	steps[#steps + 1] = function()
+		local mage = Game.createMonster("Forsena Test Ruler", at(-8, -8), true, true)
+		Forsena.awardMilestone(mage, "a")
+		Forsena.awardMilestone(mage, "b")
+		Forsena.Elements.learn(mage, "fire")
+		Forsena.Elements.learn(mage, "fire")
+		-- arithmetic only: test monsters cannot damage each other
+		local fire = Forsena.Elements.modify(mage, -100, COMBAT_FIREDAMAGE)
+		local ice = Forsena.Elements.modify(mage, -100, COMBAT_ICEDAMAGE)
+		check("element.bonusOwnElementOnly", fire == -110 and ice == -100, fire .. "/" .. ice)
+		mage:remove()
+	end
+
+	-- XP and skill switch, and the quest log, on a real offline character.
+	steps[#steps + 1] = function()
+		local C = Forsena.Campaign
+		local p = Game.getOfflinePlayer("Dryst")
+		dofile(CORE_DIRECTORY .. "/events/scripts/player.lua") -- checks the functions, not that the engine calls them
+		local questId = Game.getQuestIdByName("Project Forsena")
+		C.reset(p)
+		check("quest.hiddenBeforeStart", questId ~= nil and not p:questIsStarted(questId))
+		C.start(p)
+		check("gain.campaignGivesNothing", p:onGainExperience(p, 100, 100) == 0)
+		local target = Game.createMonster("Forsena Test Enemy", at(-8, -4), true, true)
+		check("gain.noMonsterExperience", p:onGainExperience(target, 100, 100) == 0)
+		check("gain.noSkillTries", p:onGainSkillTries(SKILL_SWORD, 50) == 0)
+		target:remove()
+		check("quest.started", p:questIsStarted(questId) and p:getMissionDescription(questId, 1):find("Choose a kingdom") ~= nil, p:getMissionDescription(questId, 1))
+		for n = 1, 3 do
+			C.defeatKnight(p, "kingdom1", n, "death")
+		end
+		C.defeatRuler(p, "kingdom1")
+		C.destroyStone(p, "kingdom1")
+		check("quest.advances", p:getMissionDescription(questId, 1):find("Five remain") ~= nil, p:getMissionDescription(questId, 1))
+		C.reset(p)
+		check("quest.removedByReset", not p:questIsStarted(questId))
+	end
 end
 
 local checkpoint = CreatureEvent("ForsenaProbeCheckpoint")

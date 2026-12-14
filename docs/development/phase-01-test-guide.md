@@ -60,3 +60,10 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 28 | Beat the knight, then `!forsena dungeon` again | No knight; `/campaign Amelia, status` shows 1 knight in kingdom1 | |
 | 29 | `!forsena element fire`, then `element wind`, then `element respec` with 100+ gold | Rank rises with a free point; second branch refused; respec refunds and takes gold | |
 | 30 | `!forsena sanctuary gate`, checkpoint on, let enemies defeat you | You wake at 32106,32106 | |
+
+## Element bonus and XP (checked headlessly only in part)
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| 31 | With a free point, `!forsena element fire`, `!forsena dummy`, then hit it with a fire attack before and after learning a rank | Fire damage about 5% higher per rank; other damage unchanged | |
+| 32 | After `/campaign Amelia, start`, kill a test enemy with a sword | No XP and no skill gain | |

@@ -84,3 +84,10 @@ function eliteDeath.onDeath(creature)
 	return true
 end
 eliteDeath:register()
+
+local elementBonus = CreatureEvent("ForsenaElementBonus")
+function elementBonus.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType)
+	primaryDamage = Forsena.Elements.modify(attacker, primaryDamage, primaryType)
+	return primaryDamage, primaryType, secondaryDamage, secondaryType
+end
+elementBonus:register()

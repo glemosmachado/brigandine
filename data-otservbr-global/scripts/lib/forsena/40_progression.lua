@@ -109,3 +109,16 @@ function Forsena.useSanctuary(owner, id)
 	Forsena.Companions.revive(owner)
 	return true
 end
+
+-- PLACEHOLDER effect: +5% per rank on damage of the branch's own element, added
+-- on top so that other damage is never reduced.
+Elements.BONUS_PER_RANK = 0.05
+
+function Elements.modify(attacker, damage, combatType)
+	local branch = attacker and Elements.branch(attacker)
+	if not branch or Elements.BRANCHES[branch] ~= combatType then
+		return damage
+	end
+	-- incoming damage is negative
+	return damage - math.floor(math.abs(damage) * Elements.rank(attacker) * Elements.BONUS_PER_RANK)
+end
