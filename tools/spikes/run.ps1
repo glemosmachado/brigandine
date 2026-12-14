@@ -2,7 +2,9 @@
 # tools/spikes/probe.lua and prints the results. Safe while the real server runs.
 param(
 	[string]$Scratch = (Join-Path $env:TEMP 'forsena-spikes'),
-	[string]$MySql = 'C:\xampp\mysql\bin'
+	[string]$MySql = 'C:\xampp\mysql\bin',
+	[string]$Map = '',
+	[string]$Probe = 'probe.lua'
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
@@ -11,8 +13,9 @@ foreach ($d in 'data', 'data-otservbr-global') { robocopy "$root\$d" "$Scratch\$
 Copy-Item "$root\canary.exe", "$root\config.lua", "$root\key.pem", "$root\schema.sql" $Scratch -Force
 $config = Get-Content "$Scratch\config.lua" -Raw
 $config = $config -replace 'loginProtocolPort = 7171', 'loginProtocolPort = 17171' -replace 'gameProtocolPort = 7172', 'gameProtocolPort = 17172' -replace 'statusProtocolPort = 7171', 'statusProtocolPort = 17171' -replace 'mysqlDatabase = "otserv"', 'mysqlDatabase = "otserv_spike"'
+if ($Map) { $config = $config -replace '(?m)^mapName = "[^"]*"', "mapName = `"$Map`"" }
 Set-Content "$Scratch\config.lua" $config -NoNewline
-Copy-Item "$PSScriptRoot\probe.lua" "$Scratch\data-otservbr-global\scripts\zz_probe.lua"
+Copy-Item "$PSScriptRoot\$Probe" "$Scratch\data-otservbr-global\scripts\zz_probe.lua"
 
 & "$MySql\mysql.exe" -uroot -e 'drop database if exists otserv_spike; create database otserv_spike'
 cmd /c "$MySql\mysqldump.exe -uroot otserv | $MySql\mysql.exe -uroot otserv_spike"

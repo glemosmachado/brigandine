@@ -96,3 +96,6 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 51 | Fell one or two kingdoms, then challenge another ruler | One extra guard per fallen kingdom, at most two | |
 | 52 | After a campaign reset, say `!forsena intro` six times | Five placeholder story lines in order, then "The opening is finished."; the campaign is started | |
 | 53 | Fell five kingdoms with `/campaign` or by playing them, then log out and in | The scholar line appears when the fifth falls, and not again after login | |
+| 54 | Set `mapName = "island"` on line 395 of `config.lua`, start the server and log in. Walk to the house (northwest) | The front door opens; walls and windows look right; the roof disappears once you are inside | |
+| 55 | Use the stairs in the house, up and then down | You reach the upper floor and come back down without getting stuck | |
+| 56 | Walk to the field (east), go through the gate, then walk the coast | Fence blocks, gate is open, wheat looks right; shore pieces face the water and cannot be walked on | |
