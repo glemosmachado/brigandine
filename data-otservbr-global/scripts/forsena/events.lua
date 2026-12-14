@@ -65,6 +65,7 @@ function login.onLogin(player)
 	if Forsena.SPIKES_ENABLED then
 		player:registerEvent("ForsenaCheckpoint")
 		player:registerEvent("ForsenaPlayerCombat")
+		Forsena.Dungeon.cleanup(player) -- left over after a death
 		Forsena.Companions.restore(player)
 	end
 	return true
@@ -91,3 +92,10 @@ function elementBonus.onHealthChange(creature, attacker, primaryDamage, primaryT
 	return primaryDamage, primaryType, secondaryDamage, secondaryType
 end
 elementBonus:register()
+
+local logout = CreatureEvent("ForsenaLogout")
+function logout.onLogout(player)
+	Forsena.Dungeon.cleanup(player)
+	return true
+end
+logout:register()

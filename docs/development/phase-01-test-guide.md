@@ -74,3 +74,7 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 |---|---|---|---|
 | 33 | Stand in the open with 8 free tiles to the east, `!forsena dungeon` | A walled room to the east; its door opens when both elites die; `!forsena dungeon leave` removes the walls | |
 | 34 | Fell a kingdom (`/campaign`), enter again | Dungeon enemies have 10% more health per fallen kingdom | |
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| 35 | `!forsena dungeon`, log out, log back in near the same spot | No leftover walls or dungeon enemies | |

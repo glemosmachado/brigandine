@@ -82,6 +82,7 @@ end
 
 function commands.clear(player)
 	Forsena.removeEncounter(player)
+	Forsena.Dungeon.cleanup(player)
 	Forsena.forgetSurrendered()
 	for _, id in ipairs(fixtures) do
 		local creature = Creature(id)

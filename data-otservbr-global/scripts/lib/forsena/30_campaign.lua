@@ -214,6 +214,7 @@ function Campaign.reset(owner)
 	for _, key in ipairs(keys) do
 		Forsena.set(owner, key, false)
 	end
+	Forsena.Dungeon.cleanup(owner)
 	Forsena.Companions.dismiss(owner)
 	updateQuest(owner)
 end

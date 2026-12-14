@@ -378,6 +378,9 @@ if firstBoot then
 		check("difficulty.scalesWithFalls", first ~= nil and first:getMaxHealth() == 660, D.run(o) and (#D.run(o).creatures .. " falls=" .. D.run(o).falls .. " hp=" .. tostring(first and first:getMaxHealth())) or "no run")
 		D.leave(o)
 		check("door.cleanup", not walled(8, 0) and not walled(7, -1))
+		D.enter(o, "test", origin)
+		C.reset(o)
+		check("dungeon.removedByCampaignReset", D.run(o) == nil and not walled(8, 0))
 		o:remove()
 	end
 end

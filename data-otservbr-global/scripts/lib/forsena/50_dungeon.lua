@@ -90,7 +90,8 @@ function Dungeon.run(owner)
 	return runs[Forsena.ownerKey(owner)]
 end
 
-function Dungeon.leave(owner)
+-- Removes the run without reviving anyone (logout, reset).
+function Dungeon.cleanup(owner)
 	local key = Forsena.ownerKey(owner)
 	local run = runs[key]
 	if not run then
@@ -107,6 +108,13 @@ function Dungeon.leave(owner)
 		removeWall(position)
 	end
 	runs[key] = nil
+	return true
+end
+
+function Dungeon.leave(owner)
+	if not Dungeon.cleanup(owner) then
+		return false
+	end
 	Forsena.Companions.revive(owner)
 	return true
 end
