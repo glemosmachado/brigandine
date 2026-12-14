@@ -506,6 +506,7 @@ if firstBoot then
 		local o, D = Creature(last), Forsena.Dungeon
 		local ok, reason = D.finale(o, at(-4, 4))
 		check("finale.ends", not ok and reason == "the story is finished", reason)
+		check("status.showsOuroboros", Forsena.Campaign.describe(o):find("Ouroboros defeated", 1, true) ~= nil)
 		D.cleanup(o)
 		o:remove()
 	end

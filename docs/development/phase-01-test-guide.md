@@ -8,7 +8,7 @@ Restart `canary.exe`, then use a **normal** character (Amelia), not GOD: GOD tak
 | 2 | Walk far away, then `!forsena recall` | They keep up or teleport to you; no duplicates | |
 | 3 | `!forsena dummy`, attack it | All three attack it; the support one heals the hurt | |
 | 4 | `!forsena dummy 8` and let a companion die, then `!forsena status` and, after 10 s, `squad` again | It shows `down` and does not come back | |
-| 5 | `!forsena revive` | The downed companion returns | |
+| 5 | Wait 10 seconds after combat, then `!forsena revive` | The downed companion returns | |
 | 6 | Log out and in | The squad returns once; a downed one stays down | |
 | 7 | `!forsena checkpoint on`, then `!forsena dummy 8` (repeat) and let them kill you | Teleport to temple, full health and mana, no death screen, no XP or item loss | |
 | 8 | Repeat 7 with `!forsena checkpoint here` set elsewhere | You return to that tile | |

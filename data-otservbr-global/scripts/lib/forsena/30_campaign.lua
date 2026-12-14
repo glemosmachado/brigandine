@@ -241,5 +241,6 @@ function Campaign.describe(owner)
 		end
 	end
 	lines[#lines + 1] = "Bulnoil " .. (Campaign.isOuroborosUnlocked(owner) and "defeated" or (Campaign.isBulnoilUnlocked(owner) and "open" or "locked"))
+	lines[#lines + 1] = "Ouroboros " .. (Forsena.get(owner, "ouroboros") == true and "defeated" or (Campaign.isOuroborosUnlocked(owner) and "open" or "locked"))
 	return table.concat(lines, "\n")
 end

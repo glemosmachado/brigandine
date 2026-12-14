@@ -44,6 +44,9 @@ function commands.recall(player)
 end
 
 function commands.revive(player)
+	if not Forsena.canManageSquad(player) then
+		return "Not during combat."
+	end
 	Forsena.Companions.revive(player)
 	return "Sanctuary: restored " .. Forsena.Companions.restore(player)
 end
