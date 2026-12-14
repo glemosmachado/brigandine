@@ -33,7 +33,7 @@ Restart `canary.exe`, then use a **normal** character (Amelia), not GOD: GOD tak
 
 ## Campaign state (GOD character, with Amelia online)
 
-Back up first: `C:\xampp\mysql\bin\mysqldump.exe -uroot --result-file=D:\otserv\backup-before-tests.sql otserv`
+Back up first: `powershell -File tools\campaign-save.ps1 backup before-tests` (restore steps: `../technical/campaign.md`).
 
 | # | Command (say as GOD) | Expected | Result |
 |---|---|---|---|
