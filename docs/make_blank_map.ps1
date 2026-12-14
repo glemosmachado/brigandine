@@ -1,9 +1,14 @@
 # Generates data-otservbr-global/world/blank.otbm: a 32x32 island of dirt (item 103)
 # with one town. Run from the server folder:  powershell -File docs\make_blank_map.ps1
 # Also writes the four companion XML files the map header refers to.
+param([switch]$Arena) # -Arena: writes arena.otbm, the same island plus a test corridor
+
 $ErrorActionPreference = 'Stop'
+
 $world = Join-Path (Split-Path $PSScriptRoot -Parent) 'data-otservbr-global\world'
 $name = 'blank'
+if ($Arena) { $name = 'arena' }
+$wallId = 1112
 $groundId = 103
 $baseX = 32096; $baseY = 32096; $z = 7
 $size = 32
@@ -31,7 +36,10 @@ Node-Start 4                            # tile area
 U16 $baseX; U16 $baseY; Emit @($z)
 for ($x = 0; $x -lt $size; $x++) {
 	for ($y = 0; $y -lt $size; $y++) {
-		Node-Start 5; Emit @($x, $y); Emit @(0x09); U16 $groundId; Node-End
+		Node-Start 5; Emit @($x, $y); Emit @(0x09); U16 $groundId
+		# Corridor east of the temple, four tiles wide: walls on rows 13 and 18.
+		if ($Arena -and ($y -eq 13 -or $y -eq 18) -and $x -ge 18 -and $x -le 30) { Node-Start 6; U16 $wallId; Node-End }
+		Node-End
 	}
 }
 Node-End                                # tile area
@@ -46,5 +54,12 @@ Node-End                                # root
 $xml = @{ 'monster' = 'monsters'; 'npc' = 'npcs'; 'house' = 'houses'; 'zones' = 'zones' }
 foreach ($k in $xml.Keys) {
 	[IO.File]::WriteAllText((Join-Path $world "$name-$k.xml"), "<?xml version=`"1.0`"?>`r`n<$($xml[$k])/>`r`n")
+}
+if ($Arena) {
+	$spawn = "<?xml version=`"1.0`"?>`r`n<monsters>`r`n`t<monster centerx=`"32124`" centery=`"32111`" centerz=`"7`" radius=`"3`">`r`n" +
+		"`t`t<monster name=`"Forsena Test Enemy`" x=`"0`" y=`"0`" z=`"7`" spawntime=`"60`" />`r`n" +
+		"`t`t<monster name=`"Forsena Test Enemy`" x=`"1`" y=`"1`" z=`"7`" spawntime=`"60`" />`r`n" +
+		"`t</monster>`r`n</monsters>`r`n"
+	[IO.File]::WriteAllText((Join-Path $world "$name-monster.xml"), $spawn)
 }
 "wrote $name.otbm ($($ms.Length) bytes) and 4 companion files in $world"

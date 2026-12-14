@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<monsters>
+	<monster centerx="32124" centery="32111" centerz="7" radius="3">
+		<monster name="Forsena Test Enemy" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Forsena Test Enemy" x="1" y="1" z="7" spawntime="60" />
+	</monster>
+</monsters>

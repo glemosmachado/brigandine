@@ -38,7 +38,7 @@ Source findings:
 
 Added later the same day (headless pass): fire, energy and death lethal hits and damage over time are cancelled; a surrendered NPC is restored after restart; an unfinished bond encounter resets on recovery and a finished one stays finished.
 
-**Open:** intermittent engine error `[Task::Task]: task context cannot be empty!` during the first companion step (26, 0 and 1 occurrences in three runs; `src/game/scheduling/task.cpp`). Cause unknown; watch for it in the live log with companions out.
+**Diagnosed, not fixed:** the intermittent `[Task::Task]: task context cannot be empty!` is a stock engine bug. `Creature::safeCall` (`creature.cpp`) reuses the current task name, which `Dispatcher::executeParallelEvents` never sets for parallel monster AI. The task still runs (`task.cpp`: the constructor only logs, `execute` does not check), so it is log noise. Silencing it needs a C++ change and rebuild, which needs owner approval.
 
 Known limits: the combat timer only sees damage to the player and companions; only one surrendered fixture is remembered; combined primary and secondary damage untested.
 
@@ -66,3 +66,9 @@ Known limits: the combat timer only sees damage to the player and companions; on
 
 ## Exit gate
 Document each spike as pass/fail/awaiting local verification with source lines, exact steps, logs and known limitations. Must demonstrate three companions, checkpoint interception, surrender transition, royal bond, durable flags and palette/map test or documented viable fallback. A blocked feature requires two options and user choice before replacing design. Keep placeholder vocation until Phase 3. Commit small passing increments; remove or isolate fixtures before production.
+
+### 1.2 evidence (2026-12-13): partial
+
+- Test arena: `powershell -File docs\make_blank_map.ps1 -Arena` writes `arena.otbm` (the island plus a four-tile corridor) with a spawn file. Headless pass: walls block, corridor open, 2 spawned monsters. `blank.otbm` is byte-identical.
+- To use it: set `mapName = "arena"` in `config.lua`, restart; set it back to `"blank"` afterwards.
+- Open, needs the owner: a map editor (none found on disk) loading and saving with the 14.02 assets; client check of outfit colours. The production map gate stays open.

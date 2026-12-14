@@ -42,3 +42,9 @@ Back up first: `C:\xampp\mysql\bin\mysqldump.exe -uroot --result-file=D:\otserv\
 | 22 | `/campaign Amelia, knight, 1, 1` (then 2 and 3), `ruler, 1`, `stone, 1` | Fallen 1, tier 1; quest text says five remain | |
 | 23 | Restart the server, `/campaign Amelia, status` | Same state | |
 | 24 | `/campaign Amelia, reset, confirm` | Back to not started; quest gone; character and items untouched | |
+
+## Test arena (optional, replaces test 15's temporary walls)
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| 25 | In `config.lua` set `mapName = "arena"`, restart, summon the squad and walk east into the corridor | Two enemies at the far end; companions get through. Set `mapName = "blank"` again afterwards | |
