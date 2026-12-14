@@ -67,6 +67,44 @@ function Forsena.isResolved(creatureId)
 	return resolved[creatureId] == true
 end
 
+local SURRENDERED_NPC = "Forsena Surrendered Knight"
+local surrenderedNpcs = {} -- runtime ids, so they can all be removed
+
+-- Saved positions, "x,y,z;x,y,z".
+local function savedSurrenders()
+	local positions = {}
+	for x, y, z in tostring(kv.scoped("forsena"):get("surrendered") or ""):gmatch("(%d+),(%d+),(%d+)") do
+		positions[#positions + 1] = Position(tonumber(x), tonumber(y), tonumber(z))
+	end
+	return positions
+end
+
+local function hasSurrenderedNpc(position)
+	local tile = Tile(position)
+	for _, creature in ipairs(tile and tile:getCreatures() or {}) do
+		if creature:isNpc() and creature:getName() == SURRENDERED_NPC then
+			return true
+		end
+	end
+	return false
+end
+
+local function placeSurrendered(position)
+	local npc = Game.createNpc(SURRENDERED_NPC, position, true, true)
+	if npc then
+		surrenderedNpcs[#surrenderedNpcs + 1] = npc:getId()
+	end
+	return npc ~= nil
+end
+
+local function rememberSurrender(position)
+	local saved = tostring(kv.scoped("forsena"):get("surrendered") or "")
+	local entry = position.x .. "," .. position.y .. "," .. position.z
+	if not (";" .. saved .. ";"):find(";" .. entry .. ";", 1, true) then
+		kv.scoped("forsena"):set("surrendered", saved == "" and entry or saved .. ";" .. entry)
+	end
+end
+
 local function finishSurrender(creatureId, winnerId)
 	local knight = Creature(creatureId)
 	if not knight then
@@ -75,8 +113,10 @@ local function finishSurrender(creatureId, winnerId)
 	local position = knight:getPosition()
 	knight:say("I yield.", TALKTYPE_MONSTER_SAY)
 	knight:remove()
-	Game.createNpc("Forsena Surrendered Knight", position, true, true)
-	kv.scoped("forsena"):set("surrendered", position.x .. "," .. position.y .. "," .. position.z)
+	if not hasSurrenderedNpc(position) then
+		placeSurrendered(position)
+	end
+	rememberSurrender(position)
 	Forsena.surrenders = Forsena.surrenders + 1
 	Forsena.Dungeon.bossSurrendered(creatureId)
 
@@ -119,22 +159,26 @@ function Forsena.livingGuards(ruler)
 	return count
 end
 
--- Call on startup: puts surrendered NPCs back where they were.
+-- Call on startup: puts every surrendered NPC back where it was.
 function Forsena.restoreSurrendered()
-	local saved = kv.scoped("forsena"):get("surrendered")
-	local x, y, z = tostring(saved or ""):match("(%d+),(%d+),(%d+)")
-	if not x or Npc("Forsena Surrendered Knight") then
-		return false
+	local placed = 0
+	for _, position in ipairs(savedSurrenders()) do
+		if not hasSurrenderedNpc(position) and placeSurrendered(position) then
+			placed = placed + 1
+		end
 	end
-	return Game.createNpc("Forsena Surrendered Knight", Position(tonumber(x), tonumber(y), tonumber(z)), true, true) ~= nil
+	return placed
 end
 
 function Forsena.forgetSurrendered()
 	kv.scoped("forsena"):set("surrendered", "")
-	local npc = Npc("Forsena Surrendered Knight")
-	if npc then
-		npc:remove()
+	for _, id in ipairs(surrenderedNpcs) do
+		local npc = Creature(id)
+		if npc then
+			npc:remove()
+		end
 	end
+	surrenderedNpcs = {}
 end
 
 -- Encounters ------------------------------------------------------------------

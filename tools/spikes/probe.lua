@@ -49,7 +49,16 @@ steps[#steps + 1] = function()
 	check("persist.gameStorageIsVolatile", Game.getStorageValue(900000) == -1, "Game.getStorageValue=" .. tostring(Game.getStorageValue(900000)))
 	check("persist.dbGlobalStorage", getGlobalStorage(900001) == 1, getGlobalStorage(900001))
 	check("persist.kv", kv.scoped("forsena"):get("probe") == 1, kv.scoped("forsena"):get("probe"))
-	check("persist.surrenderedNpc", Npc("Forsena Surrendered Knight") ~= nil)
+	local function surrenderedAt(position)
+		for _, c in ipairs(Tile(position):getCreatures() or {}) do
+			if c:getName() == "Forsena Surrendered Knight" then
+				return true
+			end
+		end
+		return false
+	end
+	check("persist.surrenderedNpc", surrenderedAt(Position(32108, 32109, 7)))
+	check("persist.secondSurrenderedNpc", surrenderedAt(Position(32114, 32109, 7)), kv.scoped("forsena"):get("surrendered"))
 	local p = Game.getOfflinePlayer("Amelia")
 	check("persist.campaign", Forsena.Campaign.isStarted(p) and Forsena.Campaign.fallCount(p) == 1 and Forsena.Campaign.isFallen(p, "kingdom2"), Forsena.Campaign.fallCount(p))
 end
@@ -151,7 +160,9 @@ if firstBoot then
 			check("surrender.resolvedOnce", Forsena.surrenders == 1 and not Creature(id), Forsena.surrenders)
 			local npc = Npc("Forsena Surrendered Knight")
 			check("surrender.npcSpawned", npc ~= nil)
-			saveServer()
+			local second = Game.createMonster("Forsena Test Knight", at(9, 4), true, true)
+			hit(second, 100000)
+			addEvent(saveServer, 400)
 		end, 600)
 		return 1200
 	end
