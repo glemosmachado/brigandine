@@ -82,4 +82,5 @@ end
 
 define("Forsena Test Enemy", { health = 600, lookType = 131, melee = 30, hostile = true, events = { "ForsenaElementBonus" } })
 define("Forsena Test Knight", { health = 500, lookType = 128, melee = 30, hostile = true, events = { "ForsenaSurrender", "ForsenaSurrenderGuard" } })
+define("Forsena Test Duelist", { health = 500, lookType = 129, melee = 30, hostile = true }) -- fights to the death
 define("Forsena Test Ruler", { health = 800, lookType = 133, melee = 30, hostile = true, events = { "ForsenaRoyalBond" } })

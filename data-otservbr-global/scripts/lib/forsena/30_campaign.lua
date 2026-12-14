@@ -219,10 +219,26 @@ function Campaign.reset(owner)
 	updateQuest(owner)
 end
 
+-- PLACEHOLDER fates for knights still unbeaten when their kingdom falls.
+Campaign.FATES = { "missed", "corrupted", "survivor", "missed", "missed" }
+
+function Campaign.knightFate(owner, kingdom, knight)
+	if not Campaign.isFallen(owner, kingdom) or Campaign.knightOutcome(owner, kingdom, knight) then
+		return nil
+	end
+	return Campaign.FATES[knight]
+end
+
 function Campaign.describe(owner)
 	local lines = { "started: " .. tostring(Campaign.isStarted(owner)), "fallen: " .. Campaign.fallCount(owner) .. " (class tier " .. Campaign.classTier(owner) .. ")" }
 	for _, kingdom in ipairs(Campaign.KINGDOMS) do
 		lines[#lines + 1] = string.format("%s: knights %d/%d, ruler %s, stone %s", kingdom, Campaign.defeatedKnights(owner, kingdom), Campaign.KNIGHTS_PER_KINGDOM, Campaign.isRulerDefeated(owner, kingdom) and "defeated" or "alive", Campaign.isFallen(owner, kingdom) and "destroyed" or "intact")
+		for knight = 1, Campaign.KNIGHTS_PER_KINGDOM do
+			local fate = Campaign.knightFate(owner, kingdom, knight)
+			if fate then
+				lines[#lines + 1] = "  knight " .. knight .. ": " .. fate
+			end
+		end
 	end
 	lines[#lines + 1] = "Bulnoil " .. (Campaign.isOuroborosUnlocked(owner) and "defeated" or (Campaign.isBulnoilUnlocked(owner) and "open" or "locked"))
 	return table.concat(lines, "\n")

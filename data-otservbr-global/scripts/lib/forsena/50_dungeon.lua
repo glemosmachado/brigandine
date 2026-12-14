@@ -8,7 +8,8 @@ Forsena.Dungeon = Dungeon
 Dungeon.defs = {
 	test = {
 		kingdom = "kingdom1",
-		knight = 1,
+		-- one per visit, in order; PLACEHOLDER outcomes
+		knights = { { id = 1 }, { id = 2, dies = true }, { id = 3 } },
 		regular = { { "Forsena Test Enemy", 3, -3 } },
 		elites = { { id = "test.gate", monster = "Forsena Test Enemy", 4, 0 }, { id = "test.hall", monster = "Forsena Test Enemy", 4, 3 } },
 		boss = { "Forsena Test Knight", 7, 0 },
@@ -126,6 +127,26 @@ function Dungeon.useStone(owner, position)
 	return ok
 end
 
+local function nextKnight(owner, def)
+	for _, knight in ipairs(def.knights) do
+		if not Forsena.Campaign.knightOutcome(owner, def.kingdom, knight.id) then
+			return knight
+		end
+	end
+end
+
+local function knightDefeated(owner, run, outcome)
+	local def = Dungeon.defs[run.def]
+	Forsena.Campaign.defeatKnight(owner, def.kingdom, run.knight, outcome)
+	if Forsena.claim(owner, "dungeon." .. run.def .. ".clear") then
+		local player = owner:getPlayer()
+		if player then
+			player:addItem(def.reward.item, def.reward.count)
+		end
+	end
+	run.boss = nil
+end
+
 local function trySpawnBoss(owner, run)
 	local def = Dungeon.defs[run.def]
 	if not elitesCleared(owner, def) then
@@ -137,9 +158,16 @@ local function trySpawnBoss(owner, run)
 		return
 	end
 	local Campaign = Forsena.Campaign
-	if not Campaign.knightOutcome(owner, def.kingdom, def.knight) then
-		local boss = spawn(run, def.boss[1], def.boss[2], def.boss[3])
-		run.boss = boss and boss:getId()
+	local knight = nextKnight(owner, def)
+	if knight then
+		local boss = spawn(run, knight.dies and "Forsena Test Duelist" or def.boss[1], def.boss[2], def.boss[3])
+		if boss then
+			run.boss, run.knight = boss:getId(), knight.id
+			if knight.dies then
+				boss:registerEvent("ForsenaEliteDeath")
+				elites[boss:getId()] = { key = Forsena.ownerKey(owner), knight = true }
+			end
+		end
 	elseif Campaign.isRulerUnlocked(owner, def.kingdom) and not Campaign.isRulerDefeated(owner, def.kingdom) then
 		local ruler = spawn(run, def.ruler, def.boss[2], def.boss[3])
 		if ruler then
@@ -228,7 +256,9 @@ function Dungeon.eliteDied(creatureId)
 	elites[creatureId] = nil
 	local run = runs[elite.key]
 	local owner = run and Creature(run.owner)
-	if owner and elite.ruler then
+	if owner and elite.knight then
+		knightDefeated(owner, run, "death")
+	elseif owner and elite.ruler then
 		Forsena.Campaign.defeatRuler(owner, Dungeon.defs[run.def].kingdom)
 		placeStone(owner, run, Dungeon.defs[run.def])
 		run.boss = nil
@@ -241,15 +271,7 @@ function Dungeon.bossSurrendered(creatureId)
 	for _, run in pairs(runs) do
 		local owner = run.boss == creatureId and Creature(run.owner)
 		if owner then
-			local def = Dungeon.defs[run.def]
-			Forsena.Campaign.defeatKnight(owner, def.kingdom, def.knight, "stayed")
-			if Forsena.claim(owner, "dungeon." .. run.def .. ".clear") then
-				local player = owner:getPlayer()
-				if player then
-					player:addItem(def.reward.item, def.reward.count)
-				end
-			end
-			run.boss = nil
+			knightDefeated(owner, run, "stayed")
 		end
 	end
 end

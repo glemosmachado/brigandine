@@ -309,8 +309,26 @@ if firstBoot then
 		check("dungeon.knightRecorded", C.knightOutcome(o, "kingdom1", 1) == "stayed" and Forsena.companionsUnlocked(o) == 1, C.knightOutcome(o, "kingdom1", 1))
 		check("dungeon.rewardClaimedOnce", not Forsena.claim(o, "dungeon.test.clear"))
 		D.reset(o)
-		check("dungeon.bossNeverRepeats", not D.run(o).boss and #D.run(o).creatures == 1, #D.run(o).creatures)
+		local boss = D.run(o).boss and Creature(D.run(o).boss)
+		check("dungeon.nextKnightDies", boss ~= nil and boss:getName() == "Forsena Test Duelist" and D.run(o).knight == 2)
+		if boss then
+			hit(boss, 100000)
+		end
+		return 1000
+	end
+
+	steps[#steps + 1] = function()
+		local o, C, D = Creature(hero), Forsena.Campaign, Forsena.Dungeon
+		check("dungeon.deathRecorded", C.knightOutcome(o, "kingdom1", 2) == "death", C.knightOutcome(o, "kingdom1", 2))
+		C.defeatKnight(o, "kingdom1", 3, "death")
+		D.reset(o)
+		local boss = D.run(o).boss and Creature(D.run(o).boss)
+		check("dungeon.knightsNeverRepeat", boss ~= nil and boss:getName() == "Forsena Test Ruler", boss and boss:getName())
 		D.leave(o)
+		check("fate.noneBeforeFall", C.knightFate(o, "kingdom1", 4) == nil)
+		C.defeatRuler(o, "kingdom1")
+		C.destroyStone(o, "kingdom1")
+		check("fate.afterFall", C.knightFate(o, "kingdom1", 4) == "missed" and C.knightFate(o, "kingdom1", 1) == nil)
 		o:remove()
 	end
 

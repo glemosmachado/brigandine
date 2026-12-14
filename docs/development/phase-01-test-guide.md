@@ -57,7 +57,7 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 |---|---|---|---|
 | 26 | `!forsena dungeon`, kill both elites to the east | A knight appears only after the second elite dies | |
 | 27 | Enter again after killing one elite | That elite does not return; the ordinary enemy does | |
-| 28 | Beat the knight, then `!forsena dungeon` again | No knight; `/campaign Amelia, status` shows 1 knight in kingdom1 | |
+| 28 | Beat the knight, then `!forsena dungeon` again and kill both elites; beat the second knight, then repeat | Knight 2 fights to the death, knight 3 surrenders; `/campaign Amelia, status` counts 3 in kingdom1 and no knight returns | |
 | 29 | `!forsena element fire`, then `element wind`, then `element respec` with 100+ gold | Rank rises with a free point; second branch refused; respec refunds and takes gold | |
 | 30 | `!forsena sanctuary gate`, checkpoint on, let enemies defeat you | You wake at 32106,32106 | |
 
@@ -78,7 +78,7 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | # | Steps | Expected | Result |
 |---|---|---|---|
 | 35 | `!forsena dungeon`, log out, log back in near the same spot | No leftover walls or dungeon enemies | |
-| 36 | After test 28, beat two more knights with `/campaign Amelia, knight, 1, 2` and `/campaign Amelia, knight, 1, 3`, then `!forsena dungeon` and kill both elites | The ruler is in the boss room; after you kill them, `/campaign Amelia, status` shows the ruler defeated and they do not return | |
+| 36 | After test 28, `!forsena dungeon` again and kill both elites | The ruler is in the boss room; after you kill them, `/campaign Amelia, status` shows the ruler defeated and they do not return | |
 | 37 | First time you beat the dungeon knight (test 28) | You receive 100 gold; never again for that character until a campaign reset | |
 | 38 | Compare hits taken from a dungeon enemy before and after a kingdom falls | About 10% more damage per fallen kingdom | |
 | 39 | After killing the ruler in test 36, use the lever in the boss room | Message says the stone breaks; `/campaign Amelia, status` shows kingdom1 destroyed; the dungeon then refuses entry | |
@@ -86,3 +86,4 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 41 | `!forsena merchant`, say `hi`, `trade`, buy a potion; then try to buy more than your gold allows | Purchase takes the listed gold; the second is refused | |
 | 42 | In test 36, attack the ruler before killing the two guards by the door | The ruler takes no damage until both guards are dead | |
 | 43 | In test 39, use the lever with knights still unbeaten | A warning gives the number; Cancel keeps the stone, Break fells the kingdom | |
+| 44 | After kingdom1 falls (test 39 or 43), `/campaign Amelia, status` | Unbeaten knights 4 and 5 show a fate | |
