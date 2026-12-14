@@ -17,3 +17,12 @@ Status: planned. Dependency: Phase 1 risk gates for persistence/death. Goal: bui
 - [ ] Lethal hit restores checkpoint, inventory, money and progression; unfinished encounter reset callback works; previous elite flags intact.
 - [ ] Reset a disposable campaign and confirm untouched world, no stale companion/quest flags, safe restoration from backup.
 - [ ] Local login and boot pass; document schema, IDs and reset/recovery procedures.
+
+## Early build, 2026-12-13 (at the owner's request, ahead of the Phase 1 gate)
+
+Phase 2 is **not** started as a gated phase and no box above is ticked. A foundation exists in `scripts/lib/forsena/30_campaign.lua`, to be revisited if Phase 1 in-game tests fail.
+
+- Headless pass (`tools/spikes/run.ps1`, real offline character in a scratch database): start gate, bad IDs, one-time knight/ruler/stone, partial progress, any stone order, class tier = fallen count, final boss order, reset, quest storage, survival across restart.
+- GM inspector: `/campaign Name, status` (see `phase-01-test-guide.md`). Quest "Project Forsena", player storage 900000, mission 61001.
+- **Provisional:** character-backed KV storage. Player KV is written on server save, so a crash can lose recent progress; a dedicated table is the other option in `open-decisions.md`.
+- Not built: milestone points (budget undecided), sanctuary tiles (map needed), adaptive scaling and regional changes (hooks only, `Campaign.onFall`).

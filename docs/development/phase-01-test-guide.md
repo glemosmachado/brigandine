@@ -21,3 +21,24 @@ Restart `canary.exe`, then use a **normal** character (Amelia), not GOD: GOD tak
 | 15 | `!forsena corridor`, walk in with three companions and a dummy at the far end | Companions get through and do not block you | |
 
 `!forsena clear` removes test creatures. `!forsena dismiss`, `checkpoint off` and `xp on` undo the switches.
+
+## Extra tests
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| 16 | With checkpoint on, `!forsena bond`, kill one guard, then let the rest defeat you | You recover; ruler and both guards are back at full health | |
+| 17 | After test 9, restart the server | The surrendered knight is standing where it yielded (`!forsena clear` removes it) | |
+| 18 | `!forsena item`, look at the sword, then use it on a dummy | Name, attack 61 and description show in the client | |
+| 19 | Watch the server console during tests 1-5 | Note how often `task context cannot be empty` appears | |
+
+## Campaign state (GOD character, with Amelia online)
+
+Back up first: `C:\xampp\mysql\bin\mysqldump.exe -uroot otserv > backup.sql`
+
+| # | Command (say as GOD) | Expected | Result |
+|---|---|---|---|
+| 20 | `/campaign Amelia, start` | Status shows started, 0 fallen; Amelia's quest log has "Project Forsena" | |
+| 21 | `/campaign Amelia, stone, 1` | Refused: ruler still holds the stone | |
+| 22 | `/campaign Amelia, knight, 1, 1` (then 2 and 3), `ruler, 1`, `stone, 1` | Fallen 1, tier 1; quest text says five remain | |
+| 23 | Restart the server, `/campaign Amelia, status` | Same state | |
+| 24 | `/campaign Amelia, reset, confirm` | Back to not started; quest gone; character and items untouched | |
