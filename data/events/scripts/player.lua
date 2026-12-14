@@ -532,6 +532,11 @@ function Player:onTradeRequest(target, item)
 end
 
 function Player:onGainExperience(target, exp, rawExp)
+	-- Forsena spike: !forsena xp off
+	if Forsena and Forsena.get(self, "noGain") then
+		return 0
+	end
+
 	if not target or target:isPlayer() then
 		return exp
 	end
@@ -607,6 +612,11 @@ function Player:onLoseExperience(exp)
 end
 
 function Player:onGainSkillTries(skill, tries)
+	-- Forsena spike: !forsena xp off
+	if Forsena and Forsena.get(self, "noGain") then
+		return 0
+	end
+
 	-- Dawnport skills limit
 	if IsRunningGlobalDatapack() and isSkillGrowthLimited(self, skill) then
 		return 0

@@ -1,0 +1,72 @@
+local companionDeath = CreatureEvent("ForsenaCompanionDeath")
+function companionDeath.onDeath(creature)
+	Forsena.Companions.markDown(creature:getId())
+	return true
+end
+companionDeath:register()
+
+local companionCombat = CreatureEvent("ForsenaCompanionCombat")
+function companionCombat.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType)
+	local entry = Forsena.Companions.entry(creature:getId())
+	local owner = entry and Creature(entry.owner)
+	if owner and attacker then
+		Forsena.markCombat(owner)
+	end
+	return primaryDamage, primaryType, secondaryDamage, secondaryType
+end
+companionCombat:register()
+
+local surrender = CreatureEvent("ForsenaSurrender")
+function surrender.onPrepareDeath(creature, killer)
+	return not Forsena.interceptSurrender(creature, killer)
+end
+surrender:register()
+
+local surrenderGuard = CreatureEvent("ForsenaSurrenderGuard")
+function surrenderGuard.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType)
+	if Forsena.isResolved(creature:getId()) then
+		return 0, primaryType, 0, secondaryType
+	end
+	return primaryDamage, primaryType, secondaryDamage, secondaryType
+end
+surrenderGuard:register()
+
+local royalBond = CreatureEvent("ForsenaRoyalBond")
+function royalBond.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType)
+	if primaryType ~= COMBAT_HEALING and Forsena.livingGuards(creature) > 0 then
+		creature:getPosition():sendMagicEffect(CONST_ME_BLOCKHIT)
+		return 0, primaryType, 0, secondaryType
+	end
+	return primaryDamage, primaryType, secondaryDamage, secondaryType
+end
+royalBond:register()
+
+-- Player events. Both do nothing until the player turns the checkpoint spike on.
+local checkpoint = CreatureEvent("ForsenaCheckpoint")
+function checkpoint.onPrepareDeath(player)
+	if Forsena.get(player, "checkpoint") then
+		return not Forsena.interceptDeath(player)
+	end
+	return true
+end
+checkpoint:register()
+
+local playerCombat = CreatureEvent("ForsenaPlayerCombat")
+function playerCombat.onHealthChange(player, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType)
+	if attacker and primaryType ~= COMBAT_HEALING then
+		Forsena.markCombat(player)
+	end
+	return primaryDamage, primaryType, secondaryDamage, secondaryType
+end
+playerCombat:register()
+
+local login = CreatureEvent("ForsenaLogin")
+function login.onLogin(player)
+	if Forsena.SPIKES_ENABLED then
+		player:registerEvent("ForsenaCheckpoint")
+		player:registerEvent("ForsenaPlayerCombat")
+		Forsena.Companions.restore(player)
+	end
+	return true
+end
+login:register()
