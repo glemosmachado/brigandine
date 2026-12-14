@@ -48,3 +48,15 @@ Back up first: `C:\xampp\mysql\bin\mysqldump.exe -uroot --result-file=D:\otserv\
 | # | Steps | Expected | Result |
 |---|---|---|---|
 | 25 | In `config.lua` set `mapName = "arena"`, restart, summon the squad and walk east into the corridor | Two enemies at the far end; companions get through. Set `mapName = "blank"` again afterwards | |
+
+## Progression and dungeon (as Amelia, after test 20's `/campaign Amelia, start`)
+
+Test 14 now spawns a monster and an NPC side by side; a fifth number picks the looktype, e.g. `!forsena outfit 94 0 114 132 129`.
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| 26 | `!forsena dungeon`, kill both elites to the east | A knight appears only after the second elite dies | |
+| 27 | Enter again after killing one elite | That elite does not return; the ordinary enemy does | |
+| 28 | Beat the knight, then `!forsena dungeon` again | No knight; `/campaign Amelia, status` shows 1 knight in kingdom1 | |
+| 29 | `!forsena element fire`, then `element wind`, then `element respec` with 100+ gold | Rank rises with a free point; second branch refused; respec refunds and takes gold | |
+| 30 | `!forsena sanctuary gate`, checkpoint on, let enemies defeat you | You wake at 32106,32106 | |

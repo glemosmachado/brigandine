@@ -26,3 +26,5 @@ Phase 2 is **not** started as a gated phase and no box above is ticked. A founda
 - GM inspector: `/campaign Name, status` (see `phase-01-test-guide.md`). Quest "Project Forsena", player storage 900000, mission 61001.
 - **Provisional:** character-backed KV storage. Player KV is written on server save, so a crash can lose recent progress; a dedicated table is the other option in `open-decisions.md`.
 - Not built: milestone points (budget undecided), sanctuary tiles (map needed), adaptive scaling and regional changes (hooks only, `Campaign.onFall`).
+
+Added later: milestone awards (one per knight, no cap or budget), sanctuary IDs (`home`, `gate`, placeholder positions), all headless pass.

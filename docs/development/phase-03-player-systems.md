@@ -24,3 +24,7 @@ Status: planned. Dependencies: Phases 1–2; verified class tree before final vo
 
 ## Exit gate
 At least representative melee/ranged/support archetypes plus final verified class creation path tested; no XP grind; one evolution per stone; element respec refunds correctly; squad management and recovery stable; equipment tier and gold rewards repeat-safe. Final class roster must be approved/verified before production content depends on it. Document all source-backed APIs, data contracts and local test results.
+
+## Early placeholders, 2026-12-13 (ahead of the gate, nothing above is ticked)
+
+`scripts/lib/forsena/40_progression.lua`: element tree structure (one branch, 3 ranks, respec for 100 gold, **no combat effect**) and companion unlock IDs (no creature mapping). All numbers are placeholders. Headless pass; in-game tests 29 in `phase-01-test-guide.md`.

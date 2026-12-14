@@ -19,3 +19,7 @@ Status: planned. Dependencies: Phases 2–3 (tested squad/combat and persistence
 
 ## Exit gate
 One complete fixture dungeon and one royal fixture work with persistent mandatory clears, ordinary respawns, all knight defeat outcomes, three-of-five gate, hard-bond boss, irreversible fall and corruption/miss hooks. Save/restart, retry and altered conquest tier all pass; no one-time rewards duplicate. Document map/arena requirements and content authoring checklist for Phase 6.
+
+## Early prototype, 2026-12-13 (ahead of the gate, nothing above is ticked)
+
+`scripts/lib/forsena/50_dungeon.lua`: one data-driven test dungeon. Elite kills persist, ordinary enemies respawn, the knight appears after all elites and never repeats, defeat resets unfinished enemies. Headless pass with a monster stand-in; in-game tests 26-28 in `phase-01-test-guide.md`. Not built: dungeon doors, difficulty by fall count, rewards, ruler integration, restart while inside.
