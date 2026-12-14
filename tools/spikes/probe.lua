@@ -549,6 +549,55 @@ if firstBoot then
 		check("shrine.item", Game.createItem(Forsena.SHRINE_ID, 1, at(-8, 12)) ~= nil and not ItemType(Forsena.SHRINE_ID):isMovable())
 		rested:remove()
 	end
+
+	-- Bond: burning cannot bypass it, it announces when it breaks, and fallen
+	-- kingdoms add at most two guards.
+	local bonded, guardIds, breaksBefore
+	steps[#steps + 1] = function()
+		local ruler = Game.createMonster("Forsena Test Ruler", at(-8, 0), true, true)
+		local guard = Game.createMonster("Forsena Test Enemy", at(-8, 2), true, true)
+		bonded, guardIds, breaksBefore = ruler:getId(), guard:getId(), Forsena.bondBreaks
+		Forsena.bind(ruler, { guard })
+		local burn = Condition(CONDITION_FIRE)
+		burn:addDamage(5, 500, -40)
+		ruler:addCondition(burn)
+		return 2500
+	end
+
+	steps[#steps + 1] = function()
+		local ruler = Creature(bonded)
+		check("bond.burnCannotBypass", ruler:getHealth() == 800, ruler:getHealth())
+		ruler:removeCondition(CONDITION_FIRE)
+		hit(Creature(guardIds), 100000)
+		return 2600
+	end
+
+	steps[#steps + 1] = function()
+		check("bond.announcesBreakOnce", Forsena.bondBreaks - breaksBefore >= 1, Forsena.bondBreaks - breaksBefore)
+		Creature(bonded):remove()
+		local C, D = Forsena.Campaign, Forsena.Dungeon
+		for fallen, expected in pairs({ [0] = 2, [1] = 3, [4] = 4 }) do
+			local o = Game.createMonster("Forsena Test Ruler", at(-8, 8), true, true)
+			C.start(o)
+			for n = 2, fallen + 1 do
+				for k = 1, 3 do
+					C.defeatKnight(o, "kingdom" .. n, k, "death")
+				end
+				C.defeatRuler(o, "kingdom" .. n)
+				C.destroyStone(o, "kingdom" .. n)
+			end
+			for k = 1, 3 do
+				C.defeatKnight(o, "kingdom1", k, "death")
+			end
+			Forsena.set(o, "elite.test.gate", true)
+			Forsena.set(o, "elite.test.hall", true)
+			D.enter(o, "test", at(-4, 4))
+			D.challenge(o)
+			check("bond.guardsAfter" .. fallen .. "Falls", D.run(o).guards == expected, D.run(o).guards)
+			D.cleanup(o)
+			o:remove()
+		end
+	end
 end
 
 local checkpoint = CreatureEvent("ForsenaProbeCheckpoint")

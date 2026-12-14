@@ -32,3 +32,4 @@ The ruler has two bound guards, and using the stone warns how many knights would
 The dungeon now offers three knights, one per visit (surrender, death, surrender), and unbeaten knights get a fate after their kingdom falls. All placeholders, headless pass; in-game tests 28, 36, 44.
 Kingdoms 2-6 reuse the test dungeon under their own IDs, and `!forsena finale` runs stand-in Bulnoil and Ouroboros fights in order (headless pass; tests 45-46). This is mechanical scaffolding, not content.
 The ruler now waits as a peaceful NPC; saying `hi`, then `fight`, starts the guarded fight. Dialogue is a placeholder. The transition passes headlessly; the conversation is untested (test 36).
+The protected ruler has an aura and announces the broken bond; fallen kingdoms add up to two guards; burning does not get past the bond (headless pass; tests 50-51).

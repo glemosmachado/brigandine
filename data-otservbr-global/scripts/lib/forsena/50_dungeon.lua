@@ -15,6 +15,7 @@ Dungeon.defs = {
 		boss = { "Forsena Test Knight", 7, 0 },
 		ruler = "Forsena Test Ruler", -- takes the room once the knight is beaten and the ruler unlocked
 		guards = { { 5, -1 }, { 5, 1 } }, -- outside the door; the ruler is immune while they live
+		reinforcements = { { 4, -1 }, { 4, 1 } }, -- one more guard per fallen kingdom, at most two
 		door = { 6, 0 }, -- the other seven tiles around the boss are wall
 		reward = { item = 3031, count = 100 }, -- PLACEHOLDER: 100 gold, once
 	},
@@ -211,6 +212,10 @@ function Dungeon.challenge(owner)
 	run.boss = ruler:getId()
 	local guards = {}
 	for _, offset in ipairs(def.guards) do
+		guards[#guards + 1] = spawn(run, "Forsena Test Enemy", offset[1], offset[2])
+	end
+	for n = 1, math.min(run.falls, #def.reinforcements) do
+		local offset = def.reinforcements[n]
 		guards[#guards + 1] = spawn(run, "Forsena Test Enemy", offset[1], offset[2])
 	end
 	Forsena.bind(ruler, guards)

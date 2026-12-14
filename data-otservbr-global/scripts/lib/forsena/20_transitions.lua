@@ -140,12 +140,30 @@ end
 
 local bonds = {}
 
+Forsena.bondBreaks = 0
+
+-- Aura while the ruler is protected, one message when the last guard falls.
+local function bondAura(rulerId)
+	local ruler = Creature(rulerId)
+	if not ruler or ruler:getHealth() <= 0 or not bonds[rulerId] then
+		return
+	end
+	if Forsena.livingGuards(ruler) == 0 then
+		ruler:say("The bond is broken!", TALKTYPE_MONSTER_SAY)
+		Forsena.bondBreaks = Forsena.bondBreaks + 1
+		return
+	end
+	ruler:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
+	addEvent(bondAura, 2000, rulerId)
+end
+
 function Forsena.bind(ruler, guards)
 	local ids = {}
 	for _, guard in ipairs(guards) do
 		ids[#ids + 1] = guard:getId()
 	end
 	bonds[ruler:getId()] = ids
+	addEvent(bondAura, 500, ruler:getId())
 end
 
 function Forsena.livingGuards(ruler)

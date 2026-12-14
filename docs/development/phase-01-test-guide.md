@@ -92,3 +92,5 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 47 | Make two dungeon knights surrender in different places, restart the server | Both surrendered knights are standing where they yielded | |
 | 48 | `!forsena shrine`, let a companion die, wait out combat, use the shrine; later let enemies defeat you with checkpoint on | The companion returns and you wake where you stood when you used the shrine | |
 | 49 | While being attacked, try `!forsena sanctuary home`, `!forsena dungeon` and the shrine | All three are refused; downed companions stay down | |
+| 50 | Watch a challenged ruler, then kill the guards | A blue shimmer while the guards live; "The bond is broken!" after the last one dies | |
+| 51 | Fell one or two kingdoms, then challenge another ruler | One extra guard per fallen kingdom, at most two | |
