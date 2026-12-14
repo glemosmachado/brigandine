@@ -188,6 +188,7 @@ function Campaign.defeatOuroboros(owner)
 		return false
 	end
 	Forsena.set(owner, "ouroboros", true)
+	Forsena.Story.ending(owner)
 	return true
 end
 
@@ -197,7 +198,7 @@ end
 
 -- Clears only Forsena keys of this owner. Characters, items and accounts stay.
 function Campaign.reset(owner)
-	local keys = { "intro", "schema", "noGain", "sanctuary", "squad", "down1", "down2", "down3", "bulnoil", "ouroboros", "element.branch", "element.rank" }
+	local keys = { "intro", "schema", "noGain", "sanctuary", "squad", "down1", "down2", "down3", "bulnoil", "ouroboros", "opening", "reveal", "element.branch", "element.rank" }
 	for _, kingdom in ipairs(Campaign.KINGDOMS) do
 		keys[#keys + 1] = "stone." .. kingdom
 		keys[#keys + 1] = "ruler." .. kingdom

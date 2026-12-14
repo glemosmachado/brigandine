@@ -42,3 +42,7 @@ powershell -File tools\campaign-save.ps1 restore before-reset -Yes
 This replaces the **whole** database (accounts and website data included) and first saves what it replaces. `tools\campaign-save.ps1 list` shows saves. They are kept in `D:\otserv\saves`, outside Git, because they contain account data.
 
 `destroyStone` is a single write. Its follow-up hooks can be replayed safely with `Forsena.Campaign.reconcile`.
+
+## Story order (placeholder)
+
+`scripts/lib/forsena/60_story.lua` holds the opening quest order (visit, return, traveler, relic, scholar), the scholar reveal when the fifth kingdom falls, and an ending message after Ouroboros. All text is a placeholder. Nothing gates the kingdoms on the opening yet, so the test commands keep working. Storage keys: `opening`, `reveal`.

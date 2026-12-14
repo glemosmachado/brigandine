@@ -597,6 +597,31 @@ if firstBoot then
 			D.cleanup(o)
 			o:remove()
 		end
+
+		local Story = Forsena.Story
+		local s = Game.createMonster("Forsena Test Ruler", at(-8, 8), true, true)
+		local ok, expected = Story.advance(s, "relic")
+		check("story.orderEnforced", not ok and expected == "visit" and Story.openingDone(s) == 0, expected)
+		for _, step in ipairs(Story.OPENING) do
+			Story.advance(s, step.id)
+		end
+		check("story.openingStartsCampaign", Story.nextStep(s) == nil and C.isStarted(s) and not Story.advance(s, "scholar"))
+		local function fell(n)
+			for k = 1, 3 do
+				C.defeatKnight(s, "kingdom" .. n, k, "death")
+			end
+			C.defeatRuler(s, "kingdom" .. n)
+			C.destroyStone(s, "kingdom" .. n)
+		end
+		for n = 1, 4 do
+			fell(n)
+		end
+		check("story.noEarlyReveal", not Story.isRevealed(s))
+		fell(5)
+		check("story.revealBeforeLastStone", Story.isRevealed(s) and C.fallCount(s) == 5)
+		C.reset(s)
+		check("story.resetClears", Story.openingDone(s) == 0 and not Story.isRevealed(s))
+		s:remove()
 	end
 end
 

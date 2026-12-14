@@ -19,7 +19,7 @@ end
 local commands = {}
 
 function commands.help(player)
-	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [2-6|leave] | finale | element [fire|water|wind|earth|light|dark|respec] | tree | merchant | shrine\n!forsena sanctuary home|gate\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
+	player:showTextDialog(1949, "!forsena squad front damage support\n!forsena dismiss | recall | status | revive\n!forsena dummy [1-8] | knight | bond | clear\n!forsena checkpoint on|off|here\n!forsena outfit head body legs feet [looktype]\n!forsena dungeon [2-6|leave] | finale | element [fire|water|wind|earth|light|dark|respec] | tree | merchant | shrine\n!forsena sanctuary home|gate | intro\n!forsena modal | quest | corridor\n!forsena xp off|on\n!forsena item")
 end
 
 function commands.squad(player, args)
@@ -168,6 +168,16 @@ function commands.finale(player)
 	end
 	local ok, result = Forsena.Dungeon.finale(player)
 	return ok and result .. " waits to the east." or result
+end
+
+function commands.intro(player)
+	local Story = Forsena.Story
+	local step = Story.nextStep(player)
+	if not step then
+		return "The opening is finished."
+	end
+	Story.advance(player, step)
+	return "Step " .. Story.openingDone(player) .. "/" .. #Story.OPENING .. " (" .. step .. ")"
 end
 
 function commands.tree(player)

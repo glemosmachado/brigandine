@@ -94,3 +94,5 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 49 | While being attacked, try `!forsena sanctuary home`, `!forsena dungeon` and the shrine | All three are refused; downed companions stay down | |
 | 50 | Watch a challenged ruler, then kill the guards | A blue shimmer while the guards live; "The bond is broken!" after the last one dies | |
 | 51 | Fell one or two kingdoms, then challenge another ruler | One extra guard per fallen kingdom, at most two | |
+| 52 | After a campaign reset, say `!forsena intro` six times | Five placeholder story lines in order, then "The opening is finished."; the campaign is started | |
+| 53 | Fell five kingdoms with `/campaign` or by playing them, then log out and in | The scholar line appears when the fifth falls, and not again after login | |
