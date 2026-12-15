@@ -25,7 +25,7 @@ public static class Continent {
 		// Norgard: snow brush (mostly 799, with the patterned snow tiles mixed in).
 		{ 'N', new[] { new[] { 799, 240 }, new[] { 6580, 10 }, new[] { 6581, 10 }, new[] { 6582, 10 }, new[] { 6583, 10 }, new[] { 6584, 10 }, new[] { 6585, 10 }, new[] { 6586, 10 }, new[] { 6587, 10 }, new[] { 6588, 10 }, new[] { 6589, 10 } } },
 		// New Almekia: the vivid plain grass brush.
-		{ 'A', new[] { new[] { 4515, 2500 }, new[] { 7761, 2500 }, new[] { 4517, 25 }, new[] { 4518, 25 }, new[] { 4519, 25 }, new[] { 4520, 25 }, new[] { 4521, 25 }, new[] { 4522, 25 } } },
+		{ 'A', new[] { new[] { 1019, 1 } } },   // jungle grass: lighter, sunlit
 		// Esgares: the same grass; its military character comes from roads, forts and camps built by hand.
 		{ 'E', new[] { new[] { 4515, 2500 }, new[] { 7761, 2500 }, new[] { 4517, 25 }, new[] { 4518, 25 }, new[] { 4519, 25 }, new[] { 4520, 25 }, new[] { 4521, 25 }, new[] { 4522, 25 } } },
 		// Leonia: lush grass, pale and quiet.
@@ -204,7 +204,7 @@ public static class Continent {
 	public static void Preview(char[,] g, string path, int baseX, int baseY, int scale) {
 		var col = new Dictionary<char, int[]> {
 			{ '.', new[] { 40, 80, 160 } }, { 'N', new[] { 235, 240, 245 } }, { 'E', new[] { 95, 140, 45 } }, { 'L', new[] { 140, 165, 125 } },
-			{ 'A', new[] { 110, 170, 50 } }, { 'C', new[] { 150, 135, 95 } }, { 'I', new[] { 45, 75, 40 } }, { 'M', new[] { 105, 100, 95 } },
+			{ 'A', new[] { 140, 185, 60 } }, { 'C', new[] { 150, 135, 95 } }, { 'I', new[] { 45, 75, 40 } }, { 'M', new[] { 105, 100, 95 } },
 		};
 		int w = g.GetLength(0), h = g.GetLength(1);
 		using (var b = new System.Drawing.Bitmap(w, h)) {

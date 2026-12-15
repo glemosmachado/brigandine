@@ -11,7 +11,7 @@ fan transliterations. Iscalio and Esgares colours come from the user.
 |---|---|---|---|---|
 | New Almekia | Prince Lance | West, allied with Caerleon | Red | Calmary, Phazard, Baydon Hill, Camelford, Gorule |
 | Caerleon | King Cai | South-west coast | Green | Linnuis, Kail, Squest, Baynock, Hervery |
-| Leonia | Queen Lyonesse | East, holy country | Light blue | Tallas, Kelilauns, Damas, Whisland, Glume, Hadrian |
+| Leonia | Queen Lyonesse | East, holy country | White (in-game; light blue in the original) | Tallas, Kelilauns, Damas, Whisland, Glume, Hadrian |
 | Norgard | King Vaynard | North, snow | Blue | Flogeru (capital), Kardiff, Senadon, Humber, Jukes, Listinoise, Alliryme |
 | Iscalio | Dryst, the Mad Monarch | South-east corner | Yellow | six castles, names not found |
 | Esgares Empire | Emperor Zemeckis | Centre (former Almekia) | Purple | Logres (capital), Lidney, Fato, Toria, Dilworth, Cadbury, Orkney, Eorsia, Oltroute, Salisbury, Karnabone |
@@ -25,8 +25,9 @@ Notes:
 ## Character on the map (user direction)
 
 Every city shows its kingdom's tapestry colour (items.xml: red 2654-2656, green 2645-2647,
-blue 2657-2659, yellow 2648-2650, purple 2642-2644; Leonia's light blue has no plain
-tapestry, candidates are 6433 "blue tapestry" or white 2665-2667, to be checked in the editor).
+blue 2657-2659, yellow 2648-2650, purple 2642-2644, white 2665-2667 for Leonia). No light-blue
+tapestry exists (6433 is the same dark blue as 2657); the user chose white for Leonia on 2026-12-15
+rather than a custom sprite.
 
 | Kingdom | Direction from the user | Terrain in the continent draft |
 |---|---|---|
@@ -34,7 +35,7 @@ tapestry, candidates are 6433 "blue tapestry" or white 2665-2667, to be checked 
 | Leonia | Holy: churches, temples | Pale lush grass; white birch, cherry blossom |
 | Iscalio | Darker | Dark grass; dead trees, dark firs |
 | Caerleon | "Animalesque" (beasts, herds, hunters), not jungle | Steppe; junipers; mountain ranges |
-| New Almekia | Brighter | Vivid grass; green trees, birch, flowering trees |
+| New Almekia | Brighter | Jungle grass (1019), lighter and sunnier than Esgares; green trees, birch, flowering trees |
 | Esgares | Military | Plain grass; roads, forts and camps to be built by hand |
 
 ## Continent draft
