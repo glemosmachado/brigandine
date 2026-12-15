@@ -18,7 +18,7 @@ function Put($z, $x, $y, $id) { [void]$tiles[$z]["$x,$y"].Add($id) }
 for ($x = 0; $x -lt $size; $x++) {
 	for ($y = 0; $y -lt $size; $y++) {
 		$dx = ($x - 16) / 13.5; $dy = ($y - 16) / 12.5
-		$ripple = (($x * 7 + $y * 13) % 5) * 0.025
+		$ripple = 0
 		if ($dx * $dx + $dy * $dy + $ripple -le 1) {
 			$grass = 4515
 			if (($x * 5 + $y * 11) % 9 -eq 0) { $grass = 4517 + (($x + $y) % 5) }
@@ -36,19 +36,19 @@ for ($x = 0; $x -lt $size; $x++) {
 		if (Wet $x $y) { continue }
 		$n = Wet $x ($y - 1); $s = Wet $x ($y + 1); $w = Wet ($x - 1) $y; $e = Wet ($x + 1) $y
 		$used = @{}
-		if ($s -and $e) { Put 7 $x $y 4637; $used.s = $used.e = 1 }
-		if ($s -and $w -and -not $used.s) { Put 7 $x $y 4638; $used.s = $used.w = 1 }
-		if ($n -and $e -and -not $used.n -and -not $used.e) { Put 7 $x $y 4639; $used.n = $used.e = 1 }
-		if ($n -and $w -and -not $used.n -and -not $used.w) { Put 7 $x $y 4640; $used.n = $used.w = 1 }
-		if ($s -and -not $used.s) { Put 7 $x $y 4633 }
-		if ($w -and -not $used.w) { Put 7 $x $y 4634 }
-		if ($n -and -not $used.n) { Put 7 $x $y 4635 }
-		if ($e -and -not $used.e) { Put 7 $x $y 4636 }
+		if ($s -and $e) { Put 7 $x $y 4640; $used.s = $used.e = 1 }
+		if ($s -and $w -and -not $used.s) { Put 7 $x $y 4639; $used.s = $used.w = 1 }
+		if ($n -and $e -and -not $used.n -and -not $used.e) { Put 7 $x $y 4638; $used.n = $used.e = 1 }
+		if ($n -and $w -and -not $used.n -and -not $used.w) { Put 7 $x $y 4637; $used.n = $used.w = 1 }
+		if ($s -and -not $used.s) { Put 7 $x $y 4635 }
+		if ($w -and -not $used.w) { Put 7 $x $y 4636 }
+		if ($n -and -not $used.n) { Put 7 $x $y 4633 }
+		if ($e -and -not $used.e) { Put 7 $x $y 4634 }
 		# Corners: water only diagonally.
-		if (-not $s -and -not $e -and (Wet ($x + 1) ($y + 1))) { Put 7 $x $y 4641 }
-		if (-not $s -and -not $w -and (Wet ($x - 1) ($y + 1))) { Put 7 $x $y 4642 }
-		if (-not $n -and -not $e -and (Wet ($x + 1) ($y - 1))) { Put 7 $x $y 4643 }
-		if (-not $n -and -not $w -and (Wet ($x - 1) ($y - 1))) { Put 7 $x $y 4644 }
+		if (-not $s -and -not $e -and (Wet ($x + 1) ($y + 1))) { Put 7 $x $y 4644 }
+		if (-not $s -and -not $w -and (Wet ($x - 1) ($y + 1))) { Put 7 $x $y 4643 }
+		if (-not $n -and -not $e -and (Wet ($x + 1) ($y - 1))) { Put 7 $x $y 4642 }
+		if (-not $n -and -not $w -and (Wet ($x - 1) ($y - 1))) { Put 7 $x $y 4641 }
 	}
 }
 
@@ -61,6 +61,7 @@ foreach ($z in 7, 6) {
 			$wall = 0
 			if ($x -eq $left -and $y -eq $top) { $wall = 6841 }
 			elseif ($x -eq $right -and $y -eq $bottom) { $wall = 6843 }
+			elseif ($x -eq $left -and $y -eq $bottom) { $wall = 6839 }
 			elseif ($y -eq $top -or $y -eq $bottom) { $wall = 6840 }
 			elseif ($x -eq $left -or $x -eq $right) { $wall = 6839 }
 			# Windows, then the front door (ground floor only).
@@ -95,6 +96,7 @@ for ($x = $fl; $x -le $fr; $x++) {
 		$fence = 0
 		if ($x -eq $fl -and $y -eq $ft) { $fence = 2171 }
 		elseif ($x -eq $fr -and $y -eq $fb) { $fence = 2173 }
+		elseif ($x -eq $fl -and $y -eq $fb) { $fence = 2172 }
 		elseif ($y -eq $ft -or $y -eq $fb) { $fence = 2174 }
 		elseif ($x -eq $fl -or $x -eq $fr) { $fence = 2172 }
 		if ($x -eq $fl -and $y -eq 16) { $fence = 0 }
@@ -106,7 +108,7 @@ for ($x = $fl; $x -le $fr; $x++) {
 # Well and trees.
 Put 7 16 9 1930
 Put 7 17 9 1931
-foreach ($t in @(@(6,14,3621), @(5,18,3614), @(8,22,3621), @(12,24,3682), @(18,25,3621), @(23,23,3614), @(19,6,3621), @(22,8,3614), @(7,10,3682), @(14,22,3614), @(26,9,3682))) {
+foreach ($t in @(@(6,14,3621), @(5,18,3614), @(8,22,3621), @(12,24,3682), @(18,25,3621), @(23,23,3614), @(19,6,3621), @(22,8,3614), @(14,22,3614), @(26,9,3682))) {
 	Put 7 $t[0] $t[1] $t[2]
 }
 
