@@ -1,1 +1,4 @@
 text eol=lf
+
+# Bash breaks on Windows line endings.
+tools/bestiary/build.sh text eol=lf
