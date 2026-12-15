@@ -17,6 +17,8 @@ Status as of 2026-12-13: Phase 0 complete per existing project record; Phases 1â
 
 Early Phase 5 groundwork, made at the user's request and not a gate: `docs/make_island_map.ps1` builds the island (family farm and the village of Saltmeadow, placeholder names) with NPCs in `npc/forsena_villagers.lua` and farm animals in `monster/forsena/animals.lua`. Object descriptions are applied at startup by the generated `scripts/forsena/island_details.lua`, because Canary ignores them in the map file. Checked by `tools/spikes/island_probe.lua` (42 checks) and in the map editor; dialogue is not yet tested in a client.
 
+**Bestiary (proposal, 2026-12-15):** 133 creatures in four tiers, documented in [../design/bestiary/](../design/bestiary/README.md) and not implemented. Its steps A to F are mapped onto these phases in [../technical/bestiary/implementation-roadmap.md](../technical/bestiary/implementation-roadmap.md).
+
 Phase 1 can use placeholder content. Do not make all narrative maps, final classes or 30 companion definitions before the vertical slice. Phase 5 can parallelize paper design with technical testing, but not bypass required gates. The first production kingdom is a development decision, not a forced player starting kingdom.
 
 ## Definition of done for every phase

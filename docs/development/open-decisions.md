@@ -21,3 +21,6 @@ These are the remaining actionable decisions, not an invitation to restart an en
 | Release hygiene | Repo visibility, tracked config/key provenance, proprietary asset rights, local distribution assumptions | Phase 1/9 |
 
 The initial lore reference was the Brigandine wiki, which blocked automated fetching in the earlier review. Ask for source material or use verified alternatives. Do not fabricate classes, map names or lore to unblock implementation. Exact original lore can be verified later; alternate-project mythology is already approved.
+
+The creature bestiary has its own list of open points in
+[../design/bestiary/README.md](../design/bestiary/README.md).
