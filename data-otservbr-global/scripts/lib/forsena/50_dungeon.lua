@@ -313,11 +313,16 @@ function Dungeon.eliteDied(creatureId)
 	end
 end
 
+-- Returns where the yielded knight should stand: south of the boss room, one
+-- column per knight.
 function Dungeon.bossSurrendered(creatureId)
 	for _, run in pairs(runs) do
 		local owner = run.boss == creatureId and Creature(run.owner)
 		if owner then
+			local def = Dungeon.defs[run.def]
+			local position = Position(run.origin.x + def.boss[2] + run.knight - 2, run.origin.y + def.boss[3] + 2, run.origin.z)
 			knightDefeated(owner, run, "stayed")
+			return position
 		end
 	end
 end

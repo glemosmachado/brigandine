@@ -625,6 +625,34 @@ if firstBoot then
 	end
 end
 
+-- A yielded dungeon knight must not stay on the tile the next boss uses.
+steps[#steps + 1] = function()
+	local C, D = Forsena.Campaign, Forsena.Dungeon
+	local origin = Position(32100, 32120, 7)
+	local o = Game.createMonster("Forsena Test Ruler", Position(32098, 32122, 7), true, true)
+	C.start(o)
+	Forsena.set(o, "elite.test.gate", true)
+	Forsena.set(o, "elite.test.hall", true)
+	D.enter(o, "test", origin)
+	local boss = D.run(o).boss
+	local room = Creature(boss):getPosition()
+	Forsena.interceptSurrender(Creature(boss))
+	addEvent(function()
+		local function yielded(position)
+			for _, creature in ipairs(Tile(position):getCreatures() or {}) do
+				if creature:isNpc() and creature:getName() == "Forsena Surrendered Knight" then
+					return true
+				end
+			end
+			return false
+		end
+		check("surrender.leavesBossRoom", not yielded(room) and yielded(Position(origin.x + 6, origin.y + 2, 7)))
+		D.cleanup(o)
+		o:remove()
+	end, 500)
+	return 1500
+end
+
 local checkpoint = CreatureEvent("ForsenaProbeCheckpoint")
 function checkpoint.onPrepareDeath(creature)
 	return not Forsena.interceptDeath(creature)

@@ -99,3 +99,4 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 54 | Set `mapName = "island"` on line 395 of `config.lua`, start the server and log in. Walk to the house (northwest) | The front door opens; walls and windows look right; the roof disappears once you are inside | |
 | 55 | Use the stairs in the house, up and then down | You reach the upper floor and come back down without getting stuck | |
 | 56 | Walk to the field (east), go through the gate, then walk the coast | Fence blocks, gate is open, wheat looks right; shore pieces face the water and cannot be walked on | |
+| 57 | Make the first dungeon knight surrender, then visit the dungeon again | The yielded knight stands just south of the boss room, and the next knight or ruler has the room to itself | |

@@ -113,12 +113,13 @@ local function finishSurrender(creatureId, winnerId)
 	local position = knight:getPosition()
 	knight:say("I yield.", TALKTYPE_MONSTER_SAY)
 	knight:remove()
+	-- A dungeon knight yields outside the boss room, which the next boss needs.
+	position = Forsena.Dungeon.bossSurrendered(creatureId) or position
 	if not hasSurrenderedNpc(position) then
 		placeSurrendered(position)
 	end
 	rememberSurrender(position)
 	Forsena.surrenders = Forsena.surrenders + 1
-	Forsena.Dungeon.bossSurrendered(creatureId)
 
 	local winner = winnerId and Player(winnerId)
 	if winner and Forsena.claim(winner, "testknight") then
