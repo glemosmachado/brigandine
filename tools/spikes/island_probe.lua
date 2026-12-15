@@ -43,6 +43,15 @@ function e.onStartup()
 			shop = { 61, 11 }, scholar = { 69, 14 }, smithy = { 51, 25 }, dockEnd = { 58, 45 } }) do
 			check(n, reachable(p[1], p[2]), true)
 		end
+		local described = 0
+		for _, detail in ipairs(ForsenaIslandDetails) do
+			local x, y, z, id, text = unpack(detail)
+			local tile = Tile(Position(x, y, z))
+			local item = tile and tile:getItemById(id)
+			if item and item:getAttribute(ITEM_ATTRIBUTE_DESCRIPTION) == text then described = described + 1 end
+		end
+		check("describedDetails", described, #ForsenaIslandDetails)
+		check("penGap", walk(10, 29), "open")
 		check("penFence", walk(7, 25), "blocked")
 		check("stairsUp", Tile(at(13, 12)):hasFlag(TILESTATE_FLOORCHANGE_NORTH), true)
 		check("landingUp", walk(13, 11, 6), "open")

@@ -15,7 +15,7 @@ Status as of 2026-12-13: Phase 0 complete per existing project record; Phases 1â
 | 8 | Bulnoil, Ouroboros, ending and post-game | 7 | Planned |
 | 9 | Full campaign QA, balancing and local release | 8 | Planned |
 
-Early Phase 5 groundwork, made at the user's request and not a gate: `docs/make_island_map.ps1` builds the island (family farm and the village of Saltmeadow, placeholder names) with NPCs in `npc/forsena_villagers.lua` and farm animals in `monster/forsena/animals.lua`. Checked by `tools/spikes/island_probe.lua` (39 checks) and in the map editor; dialogue is not yet tested in a client.
+Early Phase 5 groundwork, made at the user's request and not a gate: `docs/make_island_map.ps1` builds the island (family farm and the village of Saltmeadow, placeholder names) with NPCs in `npc/forsena_villagers.lua` and farm animals in `monster/forsena/animals.lua`. Object descriptions are applied at startup by the generated `scripts/forsena/island_details.lua`, because Canary ignores them in the map file. Checked by `tools/spikes/island_probe.lua` (41 checks) and in the map editor; dialogue is not yet tested in a client.
 
 Phase 1 can use placeholder content. Do not make all narrative maps, final classes or 30 companion definitions before the vertical slice. Phase 5 can parallelize paper design with technical testing, but not bypass required gates. The first production kingdom is a development decision, not a forced player starting kingdom.
 

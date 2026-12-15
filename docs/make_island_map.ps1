@@ -213,6 +213,115 @@ foreach ($p in @(@(10,35,3639), @(16,37,3640), @(31,36,3639), @(37,35,3640), @(2
 foreach ($p in @(@(13,38,5679), @(18,39,5680), @(27,40,5682), @(33,38,5681), @(29,37,5679), @(15,35,5682), @(52,39,5680), @(68,38,5679))) { Put 7 $p[0] $p[1] $p[2] }
 Put 7 23 37 620; Put 7 25 37 623; Put 7 24 37 625
 
+# --- details: every object belongs to someone and says why it is there -----------
+# Players read these with "look". Canary's map loader ignores descriptions stored
+# in the map file, so they go into a Lua file applied at server start. Detail
+# places an object; Describe adds the line to one that is already on the map.
+$script:details = New-Object System.Collections.ArrayList
+function Note($z, $x, $y, $id, $text) {
+	[void]$script:details.Add("`t{ $($baseX + $x), $($baseY + $y), $z, $id, `"$text`" },")
+}
+function Detail($x, $y, $id, $text, $z = 7) { Put $z $x $y $id; Note $z $x $y $id $text }
+function Describe($x, $y, $id, $text, $z = 7) {
+	if (-not ($tiles[$z]["$x,$y"] -contains $id)) { throw "nothing with id $id at $x,$y,$z" }
+	Note $z $x $y $id $text
+}
+# Farmhouse, downstairs.
+Detail 15 13 2905 "Two plates and a small one with a chipped rim. Tomi will not eat from any other."
+Detail 16 13 2983 "Beach flowers. Mira changes them every few days."
+Detail 12 14 2382 "Mira's chair, turned toward the window that faces the path you walk home on."
+Detail 12 15 2855 "Mending basket. On top: your work shirt, patched at both elbows."
+Detail 15 16 3454 "The broom lives by the door. The sand never stops coming in."
+Detail 17 16 641 "A drawing: three people, a dog, and a pig bigger than the house."
+Detail 12 10 122 "The cat's basket. The cat sleeps anywhere else."
+Detail 14 16 123 "A cloth mouse, well chewed."
+# Kitchen.
+Describe 21 11 2538 "Still warm. Someone was up before dawn to bake."
+Describe 19 10 2523 "Rainwater barrel. It is your turn to fill it."
+Describe 21 13 3600 "This morning's loaf, one end already torn off by a small hand."
+Describe 21 14 3607 "Cheese from Saltmeadow, traded for eggs."
+Describe 21 15 3582 "The last of the winter ham."
+Detail 19 12 3466 "Mira's stew pan, black with years of use."
+Detail 20 10 3603 "Flour, ground at the mainland mill and brought over by ferry."
+Detail 19 11 2873 "Milk from this morning."
+# Upstairs: the parents, then Tomi.
+Detail 12 10 2427 "Two sets of work clothes and one good set, worn at weddings and little else." 6
+Detail 13 11 4858 "A rug from Esgares, bought the year you married. The one fine thing in the house." 6
+Detail 12 16 3505 "From Mira's sister on the mainland: 'Come and visit before the harvest.'" 6
+Describe 14 10 2487 "Your side of the bed sags in the middle." 6
+Describe 20 10 738 "Too big for Tomi yet. You built it so it would last." 6
+Detail 20 13 2993 "One eye is a button from your old coat." 6
+Detail 19 15 2990 "Banned from the house twice." 6
+Describe 21 16 2483 "Tomi's treasures: seven shells, a gull feather and a bent nail." 6
+
+# Around the house.
+Detail 9 14 7958 "The chopping stump, scarred by years of firewood."
+Detail 9 14 3274 "Your hand axe. You keep it sharp. It has only ever met wood."
+Detail 23 11 7917 "Stacked against the kitchen wall before winter comes."
+Detail 23 16 3452 "Mira's rake, left where the flower bed stops."
+Describe 24 14 1930 "The well your grandfather dug. Your family's first mark on this land."
+Detail 26 14 7142 "A bucket on a rope, its handle worn smooth."
+
+# Work places. The gap in the pen is the job Mira keeps mentioning.
+$gap = $tiles[7]["10,29"]; while ($gap.Count -gt 1) { $gap.RemoveAt($gap.Count - 1) }
+Detail 10 30 5901 "New planks for the fence. They have been lying here for a week."
+Detail 11 30 3460 "Your hammer. The sheep are grateful you have been busy."
+Detail 15 23 2873 "Kitchen scraps for the pig."
+Detail 15 25 3451 "Pitchfork for the straw. The tines are bent from prising up stones."
+Describe 9 23 2524 "The water trough. A chicken considers it hers."
+Detail 29 22 3453 "Scythe, freshly honed. The wheat is nearly ready."
+Detail 29 26 5545 "The market cart. Hobb buys your wheat for the Salt Cask's ale."
+Detail 25 31 3455 "A hoe left mid-row. Someone was called in to eat."
+Detail 31 11 3587 "A windfall. The gulls have not found it yet."
+Detail 30 14 2855 "Half full. Picking stopped when the light went."
+
+# The ruin.
+Describe 22 5 2152 "Older than the village. No mason on the island knows the cut."
+Describe 26 5 2263 "Letters, worn too smooth to read. Or never letters at all."
+Describe 23 7 2289 "Warm to the touch, even in the morning shade."
+Detail 25 8 2989 "Tomi's wooden knight. He was told not to play here."
+
+# The beach, where the family spends rest days.
+Describe 24 37 625 "Mira's sunshade, patched with sailcloth that Ada gave her."
+Detail 14 37 3483 "Your rod. Tomi holds it while you pretend not to help."
+Detail 15 37 2001 "A ring of stones, black inside. Fish suppers happen here."
+Detail 17 38 5416 "Dried stiff. Set aside to carry home, then forgotten."
+
+# The Salt Cask.
+Detail 51 9 2880 "A sailor's mug. He says he will be back for it."
+Detail 51 12 2880 "Ale rings on the table, one for every story Hobb has told twice."
+Describe 47 8 2520 "Stamped: Iscalio. Hobb saves the wine for weddings."
+Describe 48 9 2320 "Knife marks tally who owes what. Brann's column is the longest."
+Detail 53 13 2950 "Left by a travelling singer as payment. It has two strings."
+Detail 48 15 2370 "Ada's bench. It has the best view of the dock road."
+
+# The shop.
+Describe 59 9 2471 "Stamped: Leonia. Candles and temple honey."
+Describe 63 9 2471 "Stamped: Caerleon. Paper and ink, mostly for Oren."
+Describe 60 9 2523 "Salt fish packed for the mainland."
+Detail 59 12 3003 "Good rope, sold by the arm's length."
+Detail 63 12 3457 "A new shovel. The price tag has been crossed out and lowered twice."
+
+# The smithy.
+Describe 53 25 2471 "Stamped: Norgard. Pig iron, the only kind Brann trusts."
+Describe 50 26 3458 "Brann's anvil, brought over from the mainland on two ferries."
+Detail 53 27 30318 "Shoes for the only horse on the island, and a spare."
+Detail 49 25 3455 "Your hoe, chalked by Brann: 'Third time.'"
+Detail 52 28 3119 "A soldier's sword, waiting to become two sickles."
+
+# Oren's house.
+Describe 67 12 2435 "Histories of the six kingdoms. Several disagree with each other."
+Describe 70 12 2435 "One shelf is empty. The dust shows where the books stood."
+Detail 71 14 2816 "An old account of the Rune Stones. A second hand has corrected it, very neatly."
+Detail 67 14 2917 "Burned to a stub. Oren reads late."
+
+# Square and dock.
+Describe 56 20 1930 "The village well. News travels from here faster than from the dock."
+Detail 60 17 2370 "Carved: 'For those the sea kept.'"
+Describe 59 36 2471 "Waiting for the ferry: Saltmeadow wool, bound for New Almekia."
+Detail 59 39 3003 "Ada's mooring line, coiled her way. Nobody else may touch it."
+Detail 57 36 2745 "Nets drying. Somebody ought to mend that hole."
+
 # --- write ---------------------------------------------------------------------
 $ms = New-Object System.IO.MemoryStream
 function Node-Start([byte]$type) { $ms.WriteByte(0xFE); Emit @($type) }
@@ -279,3 +388,33 @@ foreach ($n in @(@('Mira', 20, 12), @('Tomi', 14, 15), @('Hobb', 47, 11), @('For
 }
 [IO.File]::WriteAllText((Join-Path $world "$name-npc.xml"), $people + "</npcs>`r`n")
 "wrote $name.otbm ($($ms.Length) bytes) and 4 companion files in $world"
+$lua = @"
+-- Generated by docs/make_island_map.ps1. Do not edit by hand.
+-- What a player reads when looking at an object on the island.
+ForsenaIslandDetails = {
+$($script:details -join "`n")
+}
+
+local event = GlobalEvent("ForsenaIslandDetails")
+
+function event.onStartup()
+	if configManager.getString(configKeys.MAP_NAME) ~= "island" then
+		return true
+	end
+	for _, detail in ipairs(ForsenaIslandDetails) do
+		local x, y, z, id, text = unpack(detail)
+		local tile = Tile(Position(x, y, z))
+		local item = tile and tile:getItemById(id)
+		if item then
+			item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, text)
+		else
+			logger.warn("[island details] no item {} at {}, {}, {}", id, x, y, z)
+		end
+	end
+	return true
+end
+
+event:register()
+"@
+[IO.File]::WriteAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'data-otservbr-global\scripts\forsena\island_details.lua'), $lua.Replace("`r`n", "`n") + "`n")
+"$($script:details.Count) described details"
