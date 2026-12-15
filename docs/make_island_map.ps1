@@ -113,8 +113,7 @@ Put 7 19 10 2523
 Put 7 20 10 2433
 foreach ($y in 13, 14, 15) { Put 7 21 $y 2320 }
 Put 7 21 13 3600; Put 7 21 14 3607; Put 7 21 15 3582
-Put 7 19 16 2524
-Put 7 20 16 3578
+Put 7 21 16 2320; Put 7 21 16 3578
 # Upstairs: two beds for the parents, one for the child.
 foreach ($x in 14, 15) { Put 6 $x 10 2487; Put 6 $x 11 2488 }
 Put 6 20 10 738; Put 6 20 11 739
@@ -161,7 +160,7 @@ Sign 40 17 'Saltmeadow. West: the farm. South: the dock.'
 foreach ($x in 58, 59) { foreach ($y in 34..45) { Ground 7 $x $y 408 } }
 Sign 57 34 'Saltmeadow dock.'
 Put 7 59 36 2471
-Put 7 61 43 12037; Put 7 62 43 12038
+Put 7 60 43 1755; Put 7 60 44 1757; Put 7 60 45 1759
 
 # --- fenced areas -----------------------------------------------------------------
 function Fence($l, $t, $r, $b, $gateX, $gateY) {
@@ -241,12 +240,15 @@ Describe 19 10 2523 "Rainwater barrel. It is your turn to fill it."
 Describe 21 13 3600 "This morning's loaf, one end already torn off by a small hand."
 Describe 21 14 3607 "Cheese from Saltmeadow, traded for eggs."
 Describe 21 15 3582 "The last of the winter ham."
+Describe 21 16 3578 "Caught off the beach this morning, still to be gutted."
 Detail 19 12 3466 "Mira's stew pan, black with years of use."
 Detail 20 10 3603 "Flour, ground at the mainland mill and brought over by ferry."
 Detail 19 11 2873 "Milk from this morning."
 # Upstairs: the parents, then Tomi.
 Detail 12 10 2427 "Two sets of work clothes and one good set, worn at weddings and little else." 6
-Detail 13 11 4858 "A rug from Esgares, bought the year you married. The one fine thing in the house." 6
+# The carpet at the foot of the bed: four pieces, one story.
+$rug = "A rug from Esgares, bought the year you married. The one fine thing in the house."
+Detail 14 13 4854 $rug 6; Detail 15 13 4856 $rug 6; Detail 14 14 4860 $rug 6; Detail 15 14 4862 $rug 6
 Detail 12 16 3505 "From Mira's sister on the mainland: 'Come and visit before the harvest.'" 6
 Describe 14 10 2487 "Your side of the bed sags in the middle." 6
 Describe 20 10 738 "Too big for Tomi yet. You built it so it would last." 6
