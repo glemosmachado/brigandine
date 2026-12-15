@@ -74,13 +74,15 @@ ForsenaIslandDetails = {
 	{ 32159, 32102, 7, 2816, "An old account of the Rune Stones. A second hand has corrected it, very neatly." },
 	{ 32155, 32102, 7, 2917, "Burned to a stub. Oren reads late." },
 	{ 32144, 32108, 7, 1930, "The village well. News travels from here faster than from the dock." },
-	{ 32142, 32109, 7, 2370, "Carved: 'For those the sea kept.' It faces the water." },
+	{ 32144, 32121, 7, 2370, "Carved: 'For those the sea kept.' It faces the water." },
+	{ 32152, 32120, 7, 2523, "Salted herring, packed for the mainland ferry." },
+	{ 32150, 32119, 7, 2471, "Stamped SALTMEADOW. Smells of wool and tar." },
 	{ 32147, 32124, 7, 2471, "Waiting for the ferry: Saltmeadow wool, bound for New Almekia." },
 	{ 32147, 32127, 7, 3003, "Ada's mooring line, coiled her way. Nobody else may touch it." },
 	{ 32145, 32124, 7, 2745, "Nets drying. Somebody ought to mend that hole." },
-	{ 32146, 32104, 7, 2199, "Six marks are cut into it, one for each Rune Stone. Most people touch it in passing, for luck." },
-	{ 32146, 32105, 7, 5679, "Shells left at the foot of the stone. Children bring one for each wish." },
-	{ 32147, 32104, 7, 2983, "Flowers, still fresh. Someone tends this every day." },
+	{ 32143, 32119, 7, 2199, "Six marks are cut into it, one for each Rune Stone. Most people touch it in passing, for luck." },
+	{ 32144, 32120, 7, 5679, "Shells left at the foot of the stone. Children bring one for each wish." },
+	{ 32144, 32119, 7, 2983, "Flowers, still fresh. Someone tends this every day." },
 }
 
 local event = GlobalEvent("ForsenaIslandDetails")
