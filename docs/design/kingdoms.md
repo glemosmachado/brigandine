@@ -74,7 +74,16 @@ south gates; the river was rerouted to pass the east gate. Floors 4-6 above and 
 | Temple of light | 6-7 | fountain hall with sacred statues; sisters' dormitory, head priestess's room |
 | Inn | 5-7 | tavern; six guest rooms on two floors |
 | Priests' house, scriptorium, house of healing, hall of the holy knights | 6-8 | homes, library with an archive cellar, sickbeds, knights' mess and barracks |
-| Four homes on the avenue | 6-8 | one or two floors, bedrooms upstairs, one cellar |
+| Avenue shops | 6-8 | bakery, chandlery, vintner (wine cellar), apothecary; shop signs on their east walls; families upstairs |
 
-GM visit: `/pos 31369, 31210, 7` (castle forecourt). Open points: city and NPC names,
-tapestry hanging direction to be checked in the client, item descriptions.
+Second pass (2026-12-15): a peaceful, pious city in the manner of Carlin and Thais.
+- **Garden plaza:** four flower beds with blossom trees, a marble fountain, the first queen's statue with its flame, benches, and market tents by the avenue.
+- **Churchyard and temple yard:** a churchyard with rose-laid coffins; an herb garden and well in the temple yard.
+- **Light:** lit gold street lamps along every street; wall lamps and candles in every room.
+- **Flowers:** scattered through all spare grass.
+- **Farms outside the south gate:** fenced wheat, carrot, sunflower and young-wheat fields, a blossom orchard, a stone farmstead with hay, well, cart and troughs, and a wayside shrine.
+
+Multi-tile furniture is placed with the editor's own brushes (`Doodad`, `TableRow`, `BigTable` in city-kit, read from the editor's doodads.xml, so `RME_DIR` must point at the editor). That keeps beds, benches, wardrobes, counters, bookcases and fountains whole.
+
+GM visit: `/pos 31369, 31210, 7` (castle forecourt). Open points: city and NPC names;
+in the client, check which way tapestries and shop signs hang; item descriptions.

@@ -81,6 +81,69 @@ function F($z, $x, $y) {
 	P $z $x $y @args
 }
 function KeepFree($z, $x, $y) { $script:Reserved["$z,$x,$y"] = 1 }
+
+# Map-editor doodads: multi-tile objects (benches, fountains, wagons, statues),
+# wall-hung signs and lamps, laid exactly as the editor's brush lays them. The
+# definitions are read from the editor's doodads.xml ($env:RME_DIR overrides
+# the default install path). $alt picks the brush alternate (usually 0 south,
+# 1 east, 2 north, 3 west); for brushes with loose items $pick chooses one.
+$script:RmeDir = if ($env:RME_DIR) { $env:RME_DIR } else { 'D:\otserv\map-editor\v4.0\canary-map-editor-v4.0-windows' }
+# The file is not strict XML, so brushes are cut out with regular expressions.
+$script:DoodadText = $null
+function Get-Doodad($name) {
+	if (-not $script:DoodadText) {
+		$path = Join-Path $script:RmeDir 'data\materials\brushs\doodads.xml'
+		if (-not (Test-Path $path)) { throw "map editor doodads not found at $path (set RME_DIR)" }
+		$script:DoodadText = [IO.File]::ReadAllText($path)
+	}
+	$m = [regex]::Match($script:DoodadText, '<brush name="' + [regex]::Escape($name) + '"[^>]*>(.*?)</brush>', 'Singleline')
+	if (-not $m.Success) { throw "no doodad brush '$name'" }
+	$m.Groups[1].Value
+}
+function Doodad($z, $x, $y, $name, $alt = 0, $pick = 0) {
+	$body = Get-Doodad $name
+	$alts = [regex]::Matches($body, '<alternate>(.*?)</alternate>', 'Singleline')
+	$src = if ($alts.Count) { $alts[[Math]::Min($alt, $alts.Count - 1)].Groups[1].Value } else { $body }
+	$comp = [regex]::Match($src, '<composite[^>]*>(.*?)</composite>', 'Singleline')
+	if ($comp.Success) {
+		foreach ($t in [regex]::Matches($comp.Groups[1].Value, '<tile x="(-?\d+)" y="(-?\d+)">(.*?)</tile>', 'Singleline')) {
+			foreach ($i in [regex]::Matches($t.Groups[3].Value, '<item id="(\d+)"')) {
+				F $z ($x + [int]$t.Groups[1].Value) ($y + [int]$t.Groups[2].Value) ([int]$i.Groups[1].Value)
+			}
+		}
+	} else {
+		$items = [regex]::Matches($src, '<item id="(\d+)"')
+		F $z $x $y ([int]$items[$pick % $items.Count].Groups[1].Value)
+	}
+}
+# Counters, bookcases and altars are "table" brushes: a row needs its west end,
+# middle and east end pieces (a column: north, middle, south), or it looks broken.
+function TablePiece($name, $align) {
+	$m = [regex]::Match((Get-Doodad $name), '<table align="' + $align + '">\s*<item id="(\d+)"', 'Singleline')
+	[int]$m.Groups[1].Value
+}
+function TableRow($z, $x1, $x2, $y, $name) {
+	if ($x1 -eq $x2) { F $z $x1 $y (TablePiece $name 'alone'); return }
+	for ($x = $x1; $x -le $x2; $x++) { F $z $x $y (TablePiece $name $(if ($x -eq $x1) { 'west' } elseif ($x -eq $x2) { 'east' } else { 'horizontal' })) }
+}
+function TableCol($z, $x, $y1, $y2, $name) {
+	for ($y = $y1; $y -le $y2; $y++) { F $z $x $y (TablePiece $name $(if ($y -eq $y1) { 'north' } elseif ($y -eq $y2) { 'south' } else { 'vertical' })) }
+}
+# The big brown table: two rows deep, any length (the editor lays it like a carpet).
+function BigTable($z, $l, $r, $t) {
+	for ($x = $l; $x -le $r; $x++) {
+		F $z $x $t $(if ($x -eq $l) { 2307 } elseif ($x -eq $r) { 2305 } else { 2306 })
+		F $z $x ($t + 1) $(if ($x -eq $l) { 2304 } elseif ($x -eq $r) { 2302 } else { 2303 })
+	}
+}
+# Fences and hedges are wall brushes too.
+$Fence = @{ h = 2174; v = 2172; pole = 2171; corner = 2173; doorH = 2179; doorV = 2177; winH = 2174; winV = 2172 }
+$Hedge = @{ h = 18436; v = 18437; pole = 18911; corner = 18438; doorH = 18440; doorV = 18441; winH = 18436; winV = 18437 }
+# A fence or hedge ring around ground that is already laid (Walls would relay the floor).
+function Ring($z, $l, $t, $r, $b, $set) {
+	for ($x = $l; $x -le $r; $x++) { foreach ($y in $t, $b) { if ($x -eq $l -and $y -eq $t) { P $z $x $y $set.pole } elseif ($x -eq $r -and $y -eq $b) { P $z $x $y $set.corner } elseif ($x -eq $l) { P $z $x $y $set.v } else { P $z $x $y $set.h } } }
+	for ($y = $t + 1; $y -lt $b; $y++) { foreach ($x in $l, $r) { P $z $x $y $set.v } }
+}
 function Complete-City {
 	foreach ($st in $script:Stairs) {
 		$x, $y, $z = $st
