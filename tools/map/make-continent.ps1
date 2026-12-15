@@ -351,5 +351,21 @@ foreach ($city in Get-ChildItem (Join-Path $PSScriptRoot 'cities') -Filter *.ps1
 $name = [IO.Path]::GetFileNameWithoutExtension($Out)
 New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
 $n = [Continent]::Write($grid, $Out, $BaseX, $BaseY, $SeaMargin, $name)
+# Spawns the cities asked for (Spawn in city-kit.ps1). The map editor keeps them
+# when it saves, so they travel with the map like the island's do.
+$sp = New-Object System.Text.StringBuilder
+[void]$sp.AppendLine('<?xml version="1.0"?>').AppendLine('<monsters>')
+foreach ($s in $script:Spawns) {
+	[void]$sp.AppendLine(("`t<monster centerx=`"{0}`" centery=`"{1}`" centerz=`"{2}`" radius=`"{3}`">" -f $s.X, $s.Y, $s.Z, $s.R))
+	# one creature per tile: spread them around the centre
+	$offs = @(@(0, 0), @(1, -1), @(-1, 1), @(1, 1), @(-1, -1), @(2, 0), @(-2, 0))
+	for ($i = 0; $i -lt $s.Names.Count; $i++) {
+		$o = $offs[$i % $offs.Count]
+		[void]$sp.AppendLine(("`t`t<monster name=`"{0}`" x=`"{1}`" y=`"{2}`" z=`"{3}`" spawntime=`"120`" />" -f $s.Names[$i], $o[0], $o[1], $s.Z))
+	}
+	[void]$sp.AppendLine("`t</monster>")
+}
+[void]$sp.AppendLine('</monsters>')
+[IO.File]::WriteAllText((Join-Path (Split-Path $Out) "$name-monster.xml"), $sp.ToString())
 [Continent]::Preview($grid, [IO.Path]::ChangeExtension($Out, '.png'), $BaseX, $BaseY, $Scale)
 "{0} tiles, {1}x{2}, top-left {3},{4},7 -> {5} ({6:N1} MB)" -f $n, $grid.GetLength(0), $grid.GetLength(1), $BaseX, $BaseY, $Out, ((Get-Item $Out).Length / 1MB)

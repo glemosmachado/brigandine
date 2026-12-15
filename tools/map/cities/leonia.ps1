@@ -520,7 +520,17 @@ foreach ($y in 66, 79) { Lamp 29 $y; Lamp 33 $y }
 # A white-flower shrine between the fields (after the White Flower Temple south of
 # Thais on TibiaWiki): the flame-bearing statue in a bed of white flowers.
 Doodad 7 42 73 'female statue with flame'
-foreach ($x in 38..46) { foreach ($y in 73, 74) { if (-not ($x -eq 42 -and $y -eq 73)) { P 7 $x $y $(if (($x + $y) % 3) { 102 } else { 6226 }) } } }
+foreach ($x in 38..46) { foreach ($y in 73, 74) { if (-not ($x -eq 42 -and $y -eq 73) -and -not ($y -eq 74 -and $x -in 44, 45)) {
+	P 7 $x $y 102; P 7 $x $y 6226 } } }
+foreach ($x in 37, 47) { P 7 $x 73 108; P 7 $x 74 109 }                          # bushes close the bed
 Bench 7 44 74
+
+# Farm animals (the island's harmless ones): hens and sheep in the yard, a pig by
+# the trough, the farm dog at the gate, a cat asleep in the farmhouse.
+Spawn 7 20 77 2 'Farm Chicken' 'Farm Chicken' 'Farm Chicken'
+Spawn 7 24 81 3 'Farm Sheep' 'Farm Sheep' 'Farm Sheep'
+Spawn 7 19 83 1 'Farm Pig'
+Spawn 7 27 75 1 'Farm Dog'
+Spawn 7 21 67 1 'Farm Cat'
 
 Complete-City

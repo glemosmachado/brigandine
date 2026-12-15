@@ -83,6 +83,13 @@ function e.onStartup()
 		check("leoniaCellar", Tile(Position(31380, 31201, 7)):hasFlag(TILESTATE_FLOORCHANGE_DOWN), true)
 		check("leoniaCrypt", ground(31370, 31200, 10) ~= 0, true)
 		check("leoniaKeepTerrace", ground(31364, 31195, 4) ~= 0, true)
+		-- Leonia's farmyard animals (spawned from forsena-continent-monster.xml).
+		local farm = {}
+		for _, c in ipairs(Game.getSpectators(Position(31361, 31262, 7), false, false, 8, 8, 12, 12)) do
+			farm[c:getName()] = (farm[c:getName()] or 0) + 1
+		end
+		check("leoniaFarmSheep", farm["Farm Sheep"] or 0, 3)
+		check("leoniaFarmChicken", farm["Farm Chicken"] or 0, 3)
 		logger.info("PROBE DONE")	end, 4000)
 	return true
 end

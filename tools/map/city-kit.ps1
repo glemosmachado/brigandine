@@ -80,6 +80,11 @@ function F($z, $x, $y) {
 	if ($script:Reserved["$z,$x,$y"]) { Write-Warning "furniture at $x,$y,$z would block a stair, skipped"; return }
 	P $z $x $y @args
 }
+# Creatures wandering a spot: Spawn z x y radius name [name ...], city-local.
+$script:Spawns = New-Object System.Collections.ArrayList
+function Spawn($z, $x, $y, $r) {
+	[void]$script:Spawns.Add(@{ X = $script:CityX + $x; Y = $script:CityY + $y; Z = $z; R = $r; Names = @($args) })
+}
 function KeepFree($z, $x, $y) { $script:Reserved["$z,$x,$y"] = 1 }
 
 # Map-editor doodads: multi-tile objects (benches, fountains, wagons, statues),
