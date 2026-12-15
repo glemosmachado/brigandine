@@ -73,8 +73,11 @@ function e.onStartup()
 			Brann = 1, Oren = 1, Ada = 1 }) do
 			check(name, counts[name] or 0, want)
 		end
-		logger.info("PROBE DONE")
-	end, 4000)
+		-- Continent (world/custom/forsena-continent.otbm): Esgares capital and a Caerleon peak.
+		local function ground(x, y, z) local t = Tile(Position(x, y, z)) return t and t:getGround() and t:getGround():getId() or 0 end
+		check("esgaresCapital", ground(31486, 31402, 7) ~= 0, true)
+		check("caerleonPeak", ground(31490, 31690, 5), 1128)
+		logger.info("PROBE DONE")	end, 4000)
 	return true
 end
 e:register()
