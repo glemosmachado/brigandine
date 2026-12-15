@@ -74,18 +74,13 @@ ForsenaIslandDetails = {
 	{ 32159, 32102, 7, 2816, "An old account of the Rune Stones. A second hand has corrected it, very neatly." },
 	{ 32155, 32102, 7, 2917, "Burned to a stub. Oren reads late." },
 	{ 32144, 32108, 7, 1930, "The village well. News travels from here faster than from the dock." },
-	{ 32148, 32105, 7, 2370, "Carved: 'For those the sea kept.'" },
+	{ 32142, 32109, 7, 2370, "Carved: 'For those the sea kept.' It faces the water." },
 	{ 32147, 32124, 7, 2471, "Waiting for the ferry: Saltmeadow wool, bound for New Almekia." },
 	{ 32147, 32127, 7, 3003, "Ada's mooring line, coiled her way. Nobody else may touch it." },
 	{ 32145, 32124, 7, 2745, "Nets drying. Somebody ought to mend that hole." },
 	{ 32146, 32104, 7, 2199, "Six marks are cut into it, one for each Rune Stone. Most people touch it in passing, for luck." },
 	{ 32146, 32105, 7, 5679, "Shells left at the foot of the stone. Children bring one for each wish." },
-	{ 32147, 32105, 7, 3600, "The first loaf of the harvest, left for the gods who sleep. By morning the gulls have usually had it." },
 	{ 32147, 32104, 7, 2983, "Flowers, still fresh. Someone tends this every day." },
-	{ 32147, 32108, 7, 3600, "Harvest bread, one loaf from every oven in Saltmeadow." },
-	{ 32148, 32108, 7, 3607, "Hobb's best cheese, which appears once a year." },
-	{ 32148, 32109, 7, 3594, "The biggest pumpkin on the island, according to whoever grew it." },
-	{ 32149, 32108, 7, 3605, "The first sheaf from your field. It always goes on this table." },
 }
 
 local event = GlobalEvent("ForsenaIslandDetails")
