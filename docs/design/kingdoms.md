@@ -88,7 +88,7 @@ Touches taken from TibiaWiki's Carlin page (Carlin is also ruled by a queen, wit
 - a still pond with a bench and a blossom tree beside the knights' hall;
 - a florist's stall among the market tents.
 
-The farms follow Edron's quiet Stonehome village, which has wheat fields and sheep. Sheep and chickens on the farms are still to do: they need monster spawns.
+The farms follow Edron's quiet Stonehome village, which has wheat fields and sheep. Hens, sheep, a pig, a dog and a cat now live on the farms. City scripts ask for them with `Spawn`, make-continent writes `forsena-continent-monster.xml`, and the map editor keeps them when it saves. A white-flower shrine on the farm road follows the White Flower Temple south of Thais.
 
 Multi-tile furniture is placed with the editor's own brushes (`Doodad`, `TableRow`, `BigTable` in city-kit, read from the editor's doodads.xml, so `RME_DIR` must point at the editor). That keeps beds, benches, wardrobes, counters, bookcases and fountains whole.
 
