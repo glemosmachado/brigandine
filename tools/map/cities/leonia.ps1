@@ -517,5 +517,10 @@ Ring 7 34 75 59 85 $Fence; Door 7 34 80 $Fence
 # A wayside shrine on the road for the travellers who come to pray.
 Doodad 7 33 73 'female statue with flame'; F 7 34 73 $Fx.FlowerBowl; Bench 7 33 74
 foreach ($y in 66, 79) { Lamp 29 $y; Lamp 33 $y }
+# A white-flower shrine between the fields (after the White Flower Temple south of
+# Thais on TibiaWiki): the flame-bearing statue in a bed of white flowers.
+Doodad 7 42 73 'female statue with flame'
+foreach ($x in 38..46) { foreach ($y in 73, 74) { if (-not ($x -eq 42 -and $y -eq 73)) { P 7 $x $y $(if (($x + $y) % 3) { 102 } else { 6226 }) } } }
+Bench 7 44 74
 
 Complete-City
