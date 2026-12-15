@@ -1,5 +1,17 @@
 <?xml version="1.0"?>
 <monsters>
+	<monster centerx="31404" centery="31240" centerz="7" radius="1">
+		<monster name="Training Machine" x="0" y="0" z="7" spawntime="120" />
+	</monster>
+	<monster centerx="31410" centery="31240" centerz="7" radius="1">
+		<monster name="Training Machine" x="0" y="0" z="7" spawntime="120" />
+	</monster>
+	<monster centerx="31404" centery="31243" centerz="7" radius="1">
+		<monster name="Training Machine" x="0" y="0" z="7" spawntime="120" />
+	</monster>
+	<monster centerx="31410" centery="31243" centerz="7" radius="1">
+		<monster name="Training Machine" x="0" y="0" z="7" spawntime="120" />
+	</monster>
 	<monster centerx="31359" centery="31252" centerz="7" radius="1">
 		<monster name="Farm Cat" x="0" y="0" z="7" spawntime="120" />
 	</monster>

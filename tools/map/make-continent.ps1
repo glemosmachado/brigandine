@@ -62,13 +62,14 @@ public static class Continent {
 		{ 'I', new[] { new[] { 3623, 10 }, new[] { 3624, 10 }, new[] { 3631, 8 }, new[] { 3632, 8 }, new[] { 3633, 8 }, new[] { 3634, 8 }, new[] { 3636, 6 }, new[] { 3616, 6 }, new[] { 3614, 4 } } },
 	};
 	// How wooded each region is: share of woodland, density inside woods, strays outside.
+	// Woods are open groves (at most ~1 tile in 6), so a player can always walk through.
 	static readonly Dictionary<char, double[]> Woods = new Dictionary<char, double[]> {
-		{ 'N', new[] { 0.76, 0.16, 0.003 } },
-		{ 'E', new[] { 0.70, 0.30, 0.006 } },
-		{ 'A', new[] { 0.62, 0.35, 0.012 } },
-		{ 'L', new[] { 0.66, 0.25, 0.008 } },
-		{ 'C', new[] { 0.75, 0.12, 0.010 } },
-		{ 'I', new[] { 0.55, 0.40, 0.015 } },
+		{ 'N', new[] { 0.78, 0.10, 0.003 } },
+		{ 'E', new[] { 0.72, 0.15, 0.005 } },
+		{ 'A', new[] { 0.66, 0.17, 0.008 } },
+		{ 'L', new[] { 0.70, 0.12, 0.006 } },
+		{ 'C', new[] { 0.77, 0.08, 0.008 } },
+		{ 'I', new[] { 0.60, 0.18, 0.010 } },
 	};
 
 	static uint Hash(int x, int y, uint salt) {

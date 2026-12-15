@@ -15,8 +15,10 @@ function Set-CityOrigin($x, $y) { $script:CityX = $x; $script:CityY = $y; $scrip
 function Key($z, $x, $y) { [Continent]::Key($script:CityX + $x, $script:CityY + $y, $z) }
 
 # Wall sets: pieces from the map editor's wall brushes (walls.xml).
-$Marble = @{ h = 1357; v = 1356; pole = 1358; corner = 1360; doorH = 1671; doorV = 1668; winH = 1740; winV = 1741 }
-$StoneWall = @{ h = 1295; v = 1294; pole = 1296; corner = 1298; doorH = 6251; doorV = 6248; winH = 1738; winV = 1739 }
+# Doors are the plain closed ones from data/libs/tables/doors.lua (the ids one
+# lower are the locked variants, which nobody can open without a key).
+$Marble = @{ h = 1357; v = 1356; pole = 1358; corner = 1360; doorH = 1672; doorV = 1669; winH = 1740; winV = 1741 }
+$StoneWall = @{ h = 1295; v = 1294; pole = 1296; corner = 1298; doorH = 6252; doorV = 6249; winH = 1738; winV = 1739 }
 
 $Ids = @{
 	Grass = 11711; Street = 429; WhiteMarble = 409; Wood = 408; Cellar = 429; Roof = 1152

@@ -95,6 +95,18 @@ function e.onStartup()
 			local t = Tile(Position(31408, y, 7))
 			check("leoniaMazeArch" .. i, t ~= nil and not t:hasProperty(CONST_PROP_BLOCKSOLID), true)
 		end
+		-- Doors are the plain closed ones (1672), not the locked variant (1671): the
+		-- vintner's street door and the training hall's.
+		for name, p in pairs({ leoniaVintnerDoor = Position(31361, 31236, 7), leoniaGymDoor = Position(31407, 31237, 7) }) do
+			local t = Tile(p)
+			check(name, t ~= nil and t:getItemById(1672) ~= nil and t:getItemById(1671) == nil, true)
+		end
+		-- The training hall's four sparring machines.
+		local trainers = 0
+		for _, c in ipairs(Game.getSpectators(Position(31407, 31241, 7), false, false, 5, 5, 4, 4)) do
+			if c:getName() == "Training Machine" then trainers = trainers + 1 end
+		end
+		check("leoniaGymTrainers", trainers, 4)
 		logger.info("PROBE DONE")	end, 4000)
 	return true
 end

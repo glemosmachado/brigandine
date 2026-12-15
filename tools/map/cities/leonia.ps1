@@ -29,6 +29,11 @@ $Fx = @{
 	ChairS = 2360; ChairE = 2359; ChairN = 2358; ChairW = 2361          # facing south/east/north/west
 	RedChairS = 2374; RedChairE = 2376; RedChairN = 2375; RedChairW = 2377
 	GreenChairS = 2378; GreenChairN = 2379; RockingS = 2382; SofaS = 2366
+	RockingN = 2383; RockingW = 2385
+	# Facing rule: a piece's back goes to the wall, its front to the room. There is no
+	# north-facing bench or wardrobe, so pews that look north to an altar are heavy
+	# wooden chairs, and wardrobes/horizontal bookcases stand only on north walls.
+	PewN = 8522; DrawerS = 2433; DrawerN = 2431; DrawerE = 2434; FlashyDrawerN = 2443
 	Vase = 2876; FlowerBowl = 2983; IndoorPlant = 2982; PottedPlant = 30621
 	Hay = 5493; HayLow = 5494; Straw = 5484; Wheat = 3653; WheatGreen = 3652; WheatYoung = 3651
 	Sunflowers = 3666; Sunflower = 3667; CarrotTops = 15638; CarrotLeaves = 15637
@@ -112,7 +117,8 @@ F 7 23 17 $Fx.SquareTable; F 7 22 17 $Fx.ChairE; F 7 24 17 $Fx.ChairW; F 7 23 16
 Doodad 7 24 14 'large trunk'; F 7 19 19 $Fx.Barrel; F 7 25 19 $Fx.Chest
 WallLamp 7 22 13 0
 # Entrance hall: benches for those waiting on the Queen.
-Bench 7 28 15; Bench 7 33 15; Bench 7 28 18; Bench 7 33 18
+Bench 7 28 15; Bench 7 33 15
+foreach ($x in 28, 29, 33, 34) { F 7 $x 18 $Fx.PewN }     # the back row looks north, to the throne
 WallCandle 7 29 13 0; WallCandle 7 33 13 0
 # Kitchen (east), with the stairs down to the cellar.
 Stair 42 16 7
@@ -143,7 +149,7 @@ WallCandle 6 18 9 1; WallCandle 6 23 2 0
 # The library.
 TableRow 6 32 36 3 'bookcase'; TableRow 6 38 42 3 'bookcase'
 F 6 37 7 $Fx.FancyTable; F 6 38 7 $Fx.FancyTable; F 6 37 6 $Fx.RedChairS; F 6 38 8 $Fx.RedChairN; F 6 37 7 $Fx.Candlestick
-F 6 33 10 $Fx.RockingS; F 6 43 10 $Fx.PottedPlant
+F 6 33 10 $Fx.RockingN; F 6 43 10 $Fx.PottedPlant
 WallLamp 6 34 2 0; WallLamp 6 41 2 0
 # Sitting room with the stairs up; the Queen's private chapel to the east.
 Stair 34 16 5
@@ -151,7 +157,7 @@ Doodad 6 28 14 'redwhite sofa'; F 6 31 14 $Fx.SmallTable; F 6 31 14 $Fx.FlowerBo
 WallCandle 6 30 12 0
 TableRow 6 40 42 14 'decorative altar'; F 6 40 14 $Fx.Candlestick; F 6 42 14 $Fx.Candlestick
 F 6 39 14 $Fx.Candelabrum; F 6 43 14 $Fx.Candelabrum
-Bench 6 39 17; Bench 6 41 17
+foreach ($x in 39..42) { F 6 $x 17 $Fx.PewN }
 P 6 41 12 $Fx.Tapestry
 # The guards' rest room over the guard room.
 F 6 22 16 $Fx.SquareTable; F 6 21 16 $Fx.ChairE; F 6 23 16 $Fx.ChairW; F 6 22 16 $Fx.Candlestick
@@ -219,8 +225,8 @@ F 7 16 28 $Fx.Harp
 foreach ($x in 6, 14) { P 7 $x 25 $Fx.Tapestry }
 foreach ($x in 8, 12) { WallLamp 7 $x 25 0 }
 foreach ($y in 33, 37, 43) { WallCandle 7 3 $y 1 }
-# The nave: pews in pairs either side of the aisle.
-foreach ($y in 31, 33, 35, 37, 39, 41) { Bench 7 5 $y; Bench 7 7 $y; Bench 7 12 $y; Bench 7 14 $y }
+# The nave: rows of chairs either side of the aisle, all looking north to the altar.
+foreach ($y in 31, 33, 35, 37, 39, 41) { foreach ($x in 5..8 + 12..15) { F 7 $x $y $Fx.PewN } }
 foreach ($y in 30..44) { P 7 10 $y $Fx.Carpet }
 foreach ($x in 8, 12) { F 7 $x 44 $Fx.FlowerBowl }
 Stair 4 43 6                                    # up to the choir loft
@@ -229,7 +235,7 @@ Stair 16 43 7                                   # down to the crypt
 Roof 6 3 25 17 37
 Walls 6 3 38 17 45 $Marble $Ids.WhiteMarble
 foreach ($x in 10, 14) { Window 6 $x 45 $Marble }
-foreach ($x in 9, 11, 13) { Bench 6 $x 40 }
+foreach ($x in 9..14) { F 6 $x 40 $Fx.PewN }
 F 6 12 43 $Fx.Harp; F 6 15 39 $Fx.Candelabrum; F 6 8 43 $Fx.Candelabrum
 WallCandle 6 3 41 1
 Stair 6 43 5
@@ -284,10 +290,10 @@ WallV 6 53 26 40 $Marble
 Door 6 53 33 $Marble; KeepFree 6 52 33; KeepFree 6 54 33
 foreach ($x in 49, 55) { Window 6 $x 25 $Marble }
 foreach ($x in 46, 48, 50) { Bed 6 $x 27; Bed 6 $x 37 }
-Wardrobe 6 50 32; Doodad 6 46 32 'small drawer'; F 6 48 34 $Fx.SmallTable; F 6 48 33 $Fx.ChairS; F 6 48 34 $Fx.Candlestick
+Wardrobe 6 51 26; F 6 46 32 $Fx.DrawerE; F 6 48 34 $Fx.SmallTable; F 6 48 33 $Fx.ChairS; F 6 48 34 $Fx.Candlestick
 WallCandle 6 45 30 1; WallCandle 6 51 25 0
 Bed 6 55 27 'venorean bed'; TableRow 6 56 58 26 'bookcase'; F 6 56 31 $Fx.WoodTable; F 6 56 30 $Fx.ChairS; F 6 56 31 $Fx.Candlestick
-F 6 58 35 $Fx.PottedPlant; F 6 55 38 $Fx.RockingS; WallCandle 6 53 29 1
+F 6 58 35 $Fx.PottedPlant; F 6 55 38 $Fx.RockingN; WallCandle 6 53 29 1
 Roof 5 45 25 59 41
 
 # --- the garden plaza -------------------------------------------------------------
@@ -341,14 +347,14 @@ Window 7 16 57 $Marble
 TableRow 7 12 13 54 'wooden counter'; TableRow 7 15 16 54 'wooden counter'
 foreach ($x in 12, 13, 15, 16) { F 7 $x 54 $Fx.Candlestick }
 foreach ($x in 12, 17) { F 7 $x 56 $Fx.Candelabrum }
-F 7 14 56 $Fx.Crate; Doodad 7 15 56 'small drawer'
+F 7 14 56 $Fx.Crate; F 7 15 56 $Fx.DrawerN
 Doodad 7 18 53 'tool shop sign' 0
 WallCandle 7 11 53 1; WallCandle 7 16 51 0
 Stair 17 53 6
 WallV 6 14 52 56 $Marble; Door 6 14 55 $Marble; KeepFree 6 13 55; KeepFree 6 15 55
 Window 6 12 57 $Marble
-Bed 6 12 52; Bed 6 13 52; Doodad 6 12 56 'small drawer'
-Bed 6 15 52 'yellow bed'; Wardrobe 6 16 56; F 6 17 54 $Fx.PottedPlant
+Bed 6 12 52; Bed 6 13 52; F 6 12 56 $Fx.DrawerN
+Bed 6 15 52 'yellow bed'; F 6 16 52 $Fx.DrawerS; F 6 17 54 $Fx.PottedPlant
 WallCandle 6 11 54 1; WallCandle 6 16 51 0
 # The vintner: wine barrels in the shop, more in the cellar below.
 House 20 51 27 57 23 51 1
@@ -368,14 +374,14 @@ Window 7 56 57 $Marble
 TableRow 7 51 53 54 'wooden counter'; TableRow 7 55 56 54 'wooden counter'
 foreach ($x in 51, 56) { F 7 $x 54 $Fx.PottedPlant }
 F 7 53 54 $Fx.FlowerBowl
-TableRow 7 51 53 56 'bookcase'; Doodad 7 55 56 'flashy drawer'
+TableRow 7 51 53 52 'bookcase'; F 7 55 56 $Fx.FlashyDrawerN
 Doodad 7 58 53 'fluid shop sign' 0
 WallCandle 7 50 53 1; WallLamp 7 52 51 0
 Stair 57 53 6
 WallV 6 54 52 56 $Marble; Door 6 54 55 $Marble; KeepFree 6 53 55; KeepFree 6 55 55
 Window 6 52 57 $Marble
-Bed 6 51 52 'green bed'; Doodad 6 52 56 'small drawer'; F 6 53 52 $Fx.IndoorPlant
-Bed 6 55 52 'yellow bed'; Wardrobe 6 55 56; F 6 57 55 $Fx.RockingS
+Bed 6 51 52 'green bed'; F 6 52 56 $Fx.DrawerN; F 6 53 52 $Fx.IndoorPlant
+Bed 6 55 52 'yellow bed'; F 6 56 52 $Fx.DrawerS; F 6 57 55 $Fx.RockingW
 WallCandle 6 50 54 1
 
 # The inn: tavern below, guest rooms on two floors above.
@@ -410,8 +416,8 @@ WallCandle 7 2 6 1
 Stair 11 5 6
 WallV 6 7 4 8 $Marble; Door 6 7 7 $Marble; KeepFree 6 6 7; KeepFree 6 8 7
 Window 6 4 9 $Marble
-Bed 6 3 4 'yellow bed'; Bed 6 5 4 'yellow bed'; Doodad 6 3 8 'small drawer'
-Bed 6 8 4 'red bed'; TableRow 6 9 10 8 'bookcase'; F 6 10 4 $Fx.PottedPlant
+Bed 6 3 4 'yellow bed'; Bed 6 5 4 'yellow bed'; F 6 3 8 $Fx.DrawerN
+Bed 6 8 4 'red bed'; TableRow 6 9 10 4 'bookcase'; F 6 10 8 $Fx.PottedPlant
 WallCandle 6 2 6 1; WallCandle 6 9 3 0
 # The scriptorium: copyists' desks, shelves of scripture, the archive below.
 Walls 7 2 12 12 19 $Marble $Ids.WhiteMarble
@@ -479,6 +485,20 @@ for ($x = 65; $x -le 75; $x++) { for ($y = 25; $y -le 37; $y++) {
 Area 7 63 40 74 50 $Ids.Grass
 Area 7 63 47 71 49 $Ids.Street; Area 7 69 39 71 46 $Ids.Street                 # paved pilgrims' path from the east gate
 Lamp 68 44; Lamp 72 41; Lamp 66 46
+
+# --- the knights' training hall, outside the wall beside the temple yard (laid out in
+# the map editor first): sparring machines in four stalls, racks on the north wall,
+# a bench to rest on, braziers for light ----------------------------------------------
+Walls 7 64 52 74 60 $Marble 486
+Roof 6 64 52 74 60
+Door 7 69 52 $Marble; KeepFree 7 69 53
+Area 7 68 50 70 51 $Ids.Street                                                   # path from the pilgrims' road (3 wide, or grass borders cover it)
+P 7 66 53 6109; P 7 67 53 6110; P 7 71 53 6111; P 7 72 53 6112                 # weapon and armour racks
+F 7 65 53 $Fx.CoalBasin; F 7 73 53 $Fx.CoalBasin
+BenchV 7 65 56
+F 7 65 59 $Fx.Trough; F 7 73 59 $Fx.Barrel; F 7 73 58 $Fx.Crate
+P 7 68 59 15710; P 7 70 59 15710                                                # target dummies
+foreach ($p in @(@(66, 55), @(66, 58), @(72, 55), @(72, 58))) { Spawn 7 $p[0] $p[1] 1 'Training Machine' }
 
 # --- flowers in every spare patch of grass inside the walls ---------------------------
 for ($x = 1; $x -lt $W; $x++) { for ($y = 1; $y -lt $H; $y++) {
