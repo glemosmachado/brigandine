@@ -63,7 +63,7 @@ function e.onStartup()
 			counts[c:getName()] = (counts[c:getName()] or 0) + 1
 		end
 		for name, want in pairs({ ["Farm Chicken"] = 3, ["Farm Pig"] = 1, ["Farm Sheep"] = 2, ["Farm Dog"] = 1,
-			["Farm Cat"] = 1, ["Farm Seagull"] = 2, Mira = 1, Tomi = 1, Hobb = 1, ["Forsena Merchant"] = 1,
+			["Farm Cat"] = 1, ["Farm Seagull"] = 2, Wren = 1, Tomi = 1, Hobb = 1, ["Forsena Merchant"] = 1,
 			Brann = 1, Oren = 1, Ada = 1 }) do
 			check(name, counts[name] or 0, want)
 		end

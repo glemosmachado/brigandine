@@ -100,11 +100,11 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 55 | Use the stairs in the house, up and then down | Two beds in one room and one in the child's room upstairs; you come back down without getting stuck | |
 | 56 | Visit the animal pen, wheat field, vegetable patch, orchard, ruin and beach | Animals wander and never attack; fences block; gates are open; the sea cannot be walked on | |
 | 57 | Make the first dungeon knight surrender, then visit the dungeon again | The yielded knight stands just south of the boss room, and the next knight or ruler has the room to itself | |
-| 58 | Say `hi` to Mira and Tomi at home, then ask each about `news` | Both answer; each highlighted word gets its own reply | |
+| 58 | Say `hi` to Wren and Tomi at home, then ask each about `news` | Both answer; each highlighted word gets its own reply | |
 | 59 | Walk east to Saltmeadow: tavern, shop, smithy, scholar's house, square and dock | Every door opens and every sign can be read | |
 | 60 | Say `hi` to Hobb, Brann, Oren, Ada and the merchant; with the merchant say `trade` | Everyone answers and the merchant's shop window opens | |
-| 61 | Fell one kingdom, then ask Mira, Oren and Hobb about `news` | Their answer changes; none of them says the farmer did it | |
+| 61 | Fell one kingdom, then ask Wren, Oren and Hobb about `news` | Their answer changes; none of them says the farmer did it | |
 | 62 | Restart the server, then "look" at things around the farm and village (the stew pan, the fence planks, the crates in the shop) | Each has its own description; the sheep pen has a gap in its south side | |
 
-The island's names (Saltmeadow, the Salt Cask, Mira, Tomi, Oren, Brann, Hobb,
+The island's names (Saltmeadow, the Salt Cask, Wren, Tomi, Oren, Brann, Hobb,
 Ada) and all their lines are placeholders awaiting your approval.

@@ -227,8 +227,8 @@ function Describe($x, $y, $id, $text, $z = 7) {
 }
 # Farmhouse, downstairs.
 Detail 15 13 2905 "Two plates and a small one with a chipped rim. Tomi will not eat from any other."
-Detail 16 13 2983 "Beach flowers. Mira changes them every few days."
-Detail 12 14 2382 "Mira's chair, turned toward the window that faces the path you walk home on."
+Detail 16 13 2983 "Beach flowers. Wren changes them every few days."
+Detail 12 14 2382 "Wren's chair, turned toward the window that faces the path you walk home on."
 Detail 12 15 2855 "Mending basket. On top: your work shirt, patched at both elbows."
 Detail 15 16 3454 "The broom lives by the door. The sand never stops coming in."
 Detail 17 16 641 "A drawing: three people, a dog, and a pig bigger than the house."
@@ -241,7 +241,7 @@ Describe 21 13 3600 "This morning's loaf, one end already torn off by a small ha
 Describe 21 14 3607 "Cheese from Saltmeadow, traded for eggs."
 Describe 21 15 3582 "The last of the winter ham."
 Describe 21 16 3578 "Caught off the beach this morning, still to be gutted."
-Detail 19 12 3466 "Mira's stew pan, black with years of use."
+Detail 19 12 3466 "Wren's stew pan, black with years of use."
 Detail 20 10 3603 "Flour, ground at the mainland mill and brought over by ferry."
 Detail 19 11 2873 "Milk from this morning."
 # Upstairs: the parents, then Tomi.
@@ -249,7 +249,7 @@ Detail 12 10 2427 "Two sets of work clothes and one good set, worn at weddings a
 # The carpet at the foot of the bed: four pieces, one story.
 $rug = "A rug from Esgares, bought the year you married. The one fine thing in the house."
 Detail 14 13 4854 $rug 6; Detail 15 13 4856 $rug 6; Detail 14 14 4860 $rug 6; Detail 15 14 4862 $rug 6
-Detail 12 16 3505 "From Mira's sister on the mainland: 'Come and visit before the harvest.'" 6
+Detail 12 16 3505 "From Wren's sister on the mainland: 'Come and visit before the harvest.'" 6
 Describe 14 10 2487 "Your side of the bed sags in the middle." 6
 Describe 20 10 738 "Too big for Tomi yet. You built it so it would last." 6
 Detail 20 13 2993 "One eye is a button from your old coat." 6
@@ -260,11 +260,11 @@ Describe 21 16 2483 "Tomi's treasures: seven shells, a gull feather and a bent n
 Detail 9 14 7958 "The chopping stump, scarred by years of firewood."
 Detail 9 14 3274 "Your hand axe. You keep it sharp. It has only ever met wood."
 Detail 23 11 7917 "Stacked against the kitchen wall before winter comes."
-Detail 23 16 3452 "Mira's rake, left where the flower bed stops."
+Detail 23 16 3452 "Wren's rake, left where the flower bed stops."
 Describe 24 14 1930 "The well your grandfather dug. Your family's first mark on this land."
 Detail 26 14 7142 "A bucket on a rope, its handle worn smooth."
 
-# Work places. The gap in the pen is the job Mira keeps mentioning.
+# Work places. The gap in the pen is the job Wren keeps mentioning.
 $gap = $tiles[7]["10,29"]; while ($gap.Count -gt 1) { $gap.RemoveAt($gap.Count - 1) }
 Detail 10 30 5901 "New planks for the fence. They have been lying here for a week."
 Detail 11 30 3460 "Your hammer. The sheep are grateful you have been busy."
@@ -284,7 +284,7 @@ Describe 23 7 2289 "Warm to the touch, even in the morning shade."
 Detail 25 8 2989 "Tomi's wooden knight. He was told not to play here."
 
 # The beach, where the family spends rest days.
-Describe 24 37 625 "Mira's sunshade, patched with sailcloth that Ada gave her."
+Describe 24 37 625 "Wren's sunshade, patched with sailcloth that Ada gave her."
 Detail 14 37 3483 "Your rod. Tomi holds it while you pretend not to help."
 Detail 15 37 2001 "A ring of stones, black inside. Fish suppers happen here."
 Detail 17 38 5416 "Dried stiff. Set aside to carry home, then forgotten."
@@ -385,7 +385,7 @@ $spawns += Spawn 'monster' 30 40 3 @(@('Farm Seagull', -2, 0), @('Farm Seagull',
 
 # People. The family lives in the farmhouse; the rest run the village.
 $people = "<?xml version=`"1.0`"?>`r`n<npcs>`r`n"
-foreach ($n in @(@('Mira', 20, 12), @('Tomi', 14, 15), @('Hobb', 47, 11), @('Forsena Merchant', 61, 10), @('Brann', 51, 26), @('Oren', 69, 14), @('Ada', 58, 40))) {
+foreach ($n in @(@('Wren', 20, 12), @('Tomi', 14, 15), @('Hobb', 47, 11), @('Forsena Merchant', 61, 10), @('Brann', 51, 26), @('Oren', 69, 14), @('Ada', 58, 40))) {
 	$people += Spawn 'npc' $n[1] $n[2] 1 @(, @($n[0], 0, 0))
 }
 [IO.File]::WriteAllText((Join-Path $world "$name-npc.xml"), $people + "</npcs>`r`n")

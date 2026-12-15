@@ -63,7 +63,7 @@ local function villager(spec)
 end
 
 villager({
-	name = "Mira",
+	name = "Wren",
 	description = "your wife",
 	outfit = { lookType = 136, lookHead = 95, lookBody = 101, lookLegs = 120, lookFeet = 115 },
 	greet = "There you are, |PLAYERNAME|. Come in before the {stew} goes cold.",

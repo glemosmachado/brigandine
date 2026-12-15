@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <npcs>
 	<npc centerx="32108" centery="32100" centerz="7" radius="1">
-		<npc name="Mira" x="0" y="0" z="7" spawntime="120" />
+		<npc name="Wren" x="0" y="0" z="7" spawntime="120" />
 	</npc>
 	<npc centerx="32102" centery="32103" centerz="7" radius="1">
 		<npc name="Tomi" x="0" y="0" z="7" spawntime="120" />
