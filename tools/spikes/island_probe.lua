@@ -90,6 +90,11 @@ function e.onStartup()
 		end
 		check("leoniaFarmSheep", farm["Farm Sheep"] or 0, 3)
 		check("leoniaFarmChicken", farm["Farm Chicken"] or 0, 3)
+		-- The pilgrims' maze east of the walls: its three hedge arches can be walked through.
+		for i, y in ipairs({ 31223, 31211, 31219 }) do
+			local t = Tile(Position(31408, y, 7))
+			check("leoniaMazeArch" .. i, t ~= nil and not t:hasProperty(CONST_PROP_BLOCKSOLID), true)
+		end
 		logger.info("PROBE DONE")	end, 4000)
 	return true
 end

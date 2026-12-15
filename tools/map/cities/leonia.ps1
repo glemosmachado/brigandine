@@ -464,6 +464,22 @@ foreach ($p in @(@(50, 21), @(59, 23), @(50, 23), @(59, 21))) { P 7 $p[0] $p[1] 
 Bench 7 54 24; F 7 60 22 $Fx.CherryTree; Lamp 49 24
 foreach ($p in @(@(39, 45), @(40, 45), @(41, 45), @(43, 43))) { F 7 $p[0] $p[1] $(if ($p[0] % 2) { $Fx.FlowerBowl } else { $Fx.PottedPlant }) }
 
+# --- the pilgrims' maze outside the east gate (after Ab'Dendriel's garden maze with
+# the great tree at its heart, TibiaWiki): three hedge rings, openings alternating
+# south/north/south, a blossom tree and a shrine stone in the middle --------------------
+Area 7 63 23 77 39 $Ids.Grass
+Ring 7 64 24 76 38 $Hedge; Strip 7 70 38
+Ring 7 66 26 74 36 $Hedge; Strip 7 70 26
+Ring 7 68 28 72 34 $Hedge; Strip 7 70 34
+F 7 70 31 $Fx.CherryTree; P 7 70 32 $Fx.ShrineStone; Bench 7 69 29
+foreach ($p in @(@(71, 29), @(69, 31), @(71, 31))) { P 7 $p[0] $p[1] $FlowerBeds[($p[0] + $p[1]) % 2] }
+for ($x = 65; $x -le 75; $x++) { for ($y = 25; $y -le 37; $y++) {
+	$t = Tile 7 $x $y
+	if ($t.Count -eq 1 -and (Rnd $x $y 4) -eq 0 -and -not ($x -eq 70)) { P 7 $x $y $Flowers[(Rnd $y $x $Flowers.Count)] } } }
+Area 7 63 40 74 50 $Ids.Grass
+Area 7 63 47 71 49 $Ids.Street; Area 7 69 39 71 46 $Ids.Street                 # paved pilgrims' path from the east gate
+Lamp 68 44; Lamp 72 41; Lamp 66 46
+
 # --- flowers in every spare patch of grass inside the walls ---------------------------
 for ($x = 1; $x -lt $W; $x++) { for ($y = 1; $y -lt $H; $y++) {
 	$t = Tile 7 $x $y
