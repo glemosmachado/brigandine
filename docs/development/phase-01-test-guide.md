@@ -105,6 +105,7 @@ Test 14 now spawns a monster and an NPC side by side; a fifth number picks the l
 | 60 | Say `hi` to Hobb, Brann, Oren, Ada and the merchant; with the merchant say `trade` | Everyone answers and the merchant's shop window opens | |
 | 61 | Fell one kingdom, then ask Wren, Oren and Hobb about `news` | Their answer changes; none of them says the farmer did it | |
 | 62 | Restart the server, then "look" at things around the farm and village (the stew pan, the fence planks, the crates in the shop) | Each has its own description; the sheep pen has a gap in its south side | |
+| 63 | In the village square, "look" at the shrine, its offerings and the harvest table; ask Wren, Tomi and Oren about `shrine` and `harvest`, and Oren about `gods` | Each object has its own description and each word gets a reply | |
 
 The island's names (Saltmeadow, the Salt Cask, Wren, Tomi, Oren, Brann, Hobb,
 Ada) and all their lines are placeholders awaiting your approval.

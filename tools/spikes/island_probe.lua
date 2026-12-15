@@ -52,6 +52,7 @@ function e.onStartup()
 		end
 		check("describedDetails", described, #ForsenaIslandDetails)
 		check("penGap", walk(10, 29), "open")
+		check("shrine", reachable(58, 17), true)
 		check("penFence", walk(7, 25), "blocked")
 		check("stairsUp", Tile(at(13, 12)):hasFlag(TILESTATE_FLOORCHANGE_NORTH), true)
 		check("landingUp", walk(13, 11, 6), "open")

@@ -153,7 +153,7 @@ foreach ($y in 19..22) { Dirt 51 $y }
 foreach ($y in 19..33) { Dirt 58 $y }
 foreach ($x in 55..61) { foreach ($y in 16..21) { Ground 7 $x $y 429 } }
 Put 7 56 20 1930; Put 7 57 20 1931
-foreach ($p in @(@(55, 16), @(61, 21), @(45, 17), @(65, 19))) { Put 7 $p[0] $p[1] 2108 }
+foreach ($p in @(@(55, 16), @(55, 21), @(45, 17), @(65, 19))) { Put 7 $p[0] $p[1] 2108 }
 Sign 40 17 'Saltmeadow. West: the farm. South: the dock.'
 
 # --- dock: planks running out from the beach -------------------------------------
@@ -258,7 +258,7 @@ Describe 21 16 2483 "Tomi's treasures: seven shells, a gull feather and a bent n
 
 # Around the house.
 Detail 9 14 7958 "The chopping stump, scarred by years of firewood."
-Detail 9 14 3274 "Your hand axe. You keep it sharp. It has only ever met wood."
+Detail 10 14 3274 "Your hand axe. You keep it sharp. It has only ever met wood."
 Detail 23 11 7917 "Stacked against the kitchen wall before winter comes."
 Detail 23 16 3452 "Wren's rake, left where the flower bed stops."
 Describe 24 14 1930 "The well your grandfather dug. Your family's first mark on this land."
@@ -323,6 +323,18 @@ Detail 60 17 2370 "Carved: 'For those the sea kept.'"
 Describe 59 36 2471 "Waiting for the ferry: Saltmeadow wool, bound for New Almekia."
 Detail 59 39 3003 "Ada's mooring line, coiled her way. Nobody else may touch it."
 Detail 57 36 2745 "Nets drying. Somebody ought to mend that hole."
+
+# The village shrine and the harvest table: what people believe before anything
+# goes wrong. The six marks stand for the six Rune Stones.
+Detail 58 16 2199 "Six marks are cut into it, one for each Rune Stone. Most people touch it in passing, for luck."
+Detail 58 17 5679 "Shells left at the foot of the stone. Children bring one for each wish."
+Detail 59 17 3600 "The first loaf of the harvest, left for the gods who sleep. By morning the gulls have usually had it."
+Detail 59 16 2983 "Flowers, still fresh. Someone tends this every day."
+foreach ($x in 59, 60, 61) { Put 7 $x 20 2318; Put 7 $x 19 2360 }
+Detail 59 20 3600 "Harvest bread, one loaf from every oven in Saltmeadow."
+Detail 60 20 3607 "Hobb's best cheese, which appears once a year."
+Detail 60 21 3594 "The biggest pumpkin on the island, according to whoever grew it."
+Detail 61 20 3605 "The first sheaf from your field. It always goes on this table."
 
 # --- write ---------------------------------------------------------------------
 $ms = New-Object System.IO.MemoryStream

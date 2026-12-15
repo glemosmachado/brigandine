@@ -30,7 +30,7 @@ ForsenaIslandDetails = {
 	{ 32107, 32103, 6, 2990, "Banned from the house twice." },
 	{ 32109, 32104, 6, 2483, "Tomi's treasures: seven shells, a gull feather and a bent nail." },
 	{ 32097, 32102, 7, 7958, "The chopping stump, scarred by years of firewood." },
-	{ 32097, 32102, 7, 3274, "Your hand axe. You keep it sharp. It has only ever met wood." },
+	{ 32098, 32102, 7, 3274, "Your hand axe. You keep it sharp. It has only ever met wood." },
 	{ 32111, 32099, 7, 7917, "Stacked against the kitchen wall before winter comes." },
 	{ 32111, 32104, 7, 3452, "Wren's rake, left where the flower bed stops." },
 	{ 32112, 32102, 7, 1930, "The well your grandfather dug. Your family's first mark on this land." },
@@ -78,6 +78,14 @@ ForsenaIslandDetails = {
 	{ 32147, 32124, 7, 2471, "Waiting for the ferry: Saltmeadow wool, bound for New Almekia." },
 	{ 32147, 32127, 7, 3003, "Ada's mooring line, coiled her way. Nobody else may touch it." },
 	{ 32145, 32124, 7, 2745, "Nets drying. Somebody ought to mend that hole." },
+	{ 32146, 32104, 7, 2199, "Six marks are cut into it, one for each Rune Stone. Most people touch it in passing, for luck." },
+	{ 32146, 32105, 7, 5679, "Shells left at the foot of the stone. Children bring one for each wish." },
+	{ 32147, 32105, 7, 3600, "The first loaf of the harvest, left for the gods who sleep. By morning the gulls have usually had it." },
+	{ 32147, 32104, 7, 2983, "Flowers, still fresh. Someone tends this every day." },
+	{ 32147, 32108, 7, 3600, "Harvest bread, one loaf from every oven in Saltmeadow." },
+	{ 32148, 32108, 7, 3607, "Hobb's best cheese, which appears once a year." },
+	{ 32148, 32109, 7, 3594, "The biggest pumpkin on the island, according to whoever grew it." },
+	{ 32149, 32108, 7, 3605, "The first sheaf from your field. It always goes on this table." },
 }
 
 local event = GlobalEvent("ForsenaIslandDetails")
