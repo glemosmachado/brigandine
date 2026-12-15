@@ -24,7 +24,7 @@ $W = 62; $H = 60
 $Fx = @{
 	Chest = 2480; TreasureChest = 2478; Barrel = 2523; Crate = 2471; Trough = 2524
 	Candelabrum = 2912; Candlestick = 2918; CoalBasin = 2110; AngelStatue = 2031
-	Throne = 2356; Harp = 2963; Carpet = 23454; ShrineStone = 1841; Tapestry = 2665
+	Throne = 2356; Harp = 2963; Carpet = 23454; ShrineStone = 1841; Tapestry = 2665; TapestryE = 2666
 	SquareTable = 2315; SmallTable = 2319; FancyTable = 23418; WoodTable = 23698
 	ChairS = 2360; ChairE = 2359; ChairN = 2358; ChairW = 2361          # facing south/east/north/west
 	RedChairS = 2374; RedChairE = 2376; RedChairN = 2375; RedChairW = 2377
@@ -270,7 +270,7 @@ foreach ($x in 49, 55) { Window 7 $x 25 $Marble; Window 7 $x 41 $Marble }
 Doodad 7 52 32 'marble fountain - on'
 foreach ($p in @(@(46, 26), @(58, 26), @(46, 40), @(57, 40))) { Doodad 7 $p[0] $p[1] 'female statue with flame' }
 foreach ($p in @(@(49, 29), @(55, 29), @(49, 37), @(55, 37))) { F 7 $p[0] $p[1] $Fx.CoalBasin }
-foreach ($y in 30, 36) { P 7 59 $y $Fx.Tapestry }
+foreach ($y in 30, 36) { P 7 59 $y $Fx.TapestryE }   # east wall: the east-facing sprite
 foreach ($x in 51, 53) { P 7 $x 25 $Fx.Tapestry }
 foreach ($x in 47..51) { P 7 $x 33 $Fx.Carpet }
 foreach ($p in @(@(51, 31), @(54, 31), @(51, 34), @(54, 34))) { F 7 $p[0] $p[1] $Fx.FlowerBowl }
@@ -333,7 +333,7 @@ TableRow 7 3 6 54 'wooden counter'; F 7 4 54 $Fx.FlowerBowl
 Oven 7 3 56; Oven 7 5 56
 F 7 8 56 $Fx.Barrel; F 7 7 56 $Fx.Crate; F 7 8 52 $Fx.Barrel
 F 7 8 54 $Fx.SmallTable; F 7 8 55 $Fx.ChairN
-Doodad 7 9 53 'large food shop sign' 1
+Doodad 7 9 53 'food shop sign' 0
 WallLamp 7 3 51 0; WallCandle 7 2 55 1
 # The chandlery: candles for every altar in the city, the family upstairs.
 House 11 51 18 57 14 51 2
@@ -342,7 +342,7 @@ TableRow 7 12 13 54 'wooden counter'; TableRow 7 15 16 54 'wooden counter'
 foreach ($x in 12, 13, 15, 16) { F 7 $x 54 $Fx.Candlestick }
 foreach ($x in 12, 17) { F 7 $x 56 $Fx.Candelabrum }
 F 7 14 56 $Fx.Crate; Doodad 7 15 56 'small drawer'
-Doodad 7 18 53 'large tool shop sign' 1
+Doodad 7 18 53 'tool shop sign' 0
 WallCandle 7 11 53 1; WallCandle 7 16 51 0
 Stair 17 53 6
 WallV 6 14 52 56 $Marble; Door 6 14 55 $Marble; KeepFree 6 13 55; KeepFree 6 15 55
@@ -356,7 +356,7 @@ Window 7 25 57 $Marble
 TableRow 7 21 22 54 'wooden counter'; TableRow 7 24 26 54 'wooden counter'
 foreach ($x in 23..26) { F 7 $x 56 $Fx.Barrel }
 Doodad 7 26 52 'rain barrel - closed'; F 7 21 56 $Fx.SquareTable; F 7 22 56 $Fx.ChairW
-Doodad 7 27 53 'large grape shop sign' 1
+Doodad 7 27 53 'grape shop sign' 0
 WallLamp 7 25 51 0; WallCandle 7 20 55 1
 Stair 21 53 7
 Walls 8 20 51 27 57 $StoneWall $Ids.Cellar
@@ -369,7 +369,7 @@ TableRow 7 51 53 54 'wooden counter'; TableRow 7 55 56 54 'wooden counter'
 foreach ($x in 51, 56) { F 7 $x 54 $Fx.PottedPlant }
 F 7 53 54 $Fx.FlowerBowl
 TableRow 7 51 53 56 'bookcase'; Doodad 7 55 56 'flashy drawer'
-Doodad 7 58 53 'large fluid shop sign' 1
+Doodad 7 58 53 'fluid shop sign' 0
 WallCandle 7 50 53 1; WallLamp 7 52 51 0
 Stair 57 53 6
 WallV 6 54 52 56 $Marble; Door 6 54 55 $Marble; KeepFree 6 53 55; KeepFree 6 55 55
@@ -387,7 +387,7 @@ F 7 37 57 $Fx.Barrel; F 7 38 57 $Fx.Barrel; F 7 39 57 $Fx.Barrel; Oven 7 43 57
 BigTable 7 37 39 53; foreach ($x in 37..39) { F 7 $x 55 $Fx.ChairN }; F 7 36 53 $Fx.ChairE; F 7 36 54 $Fx.ChairE
 F 7 44 54 $Fx.SquareTable; F 7 43 54 $Fx.ChairE; F 7 45 54 $Fx.ChairW; F 7 44 53 $Fx.ChairS
 F 7 38 53 $Fx.Candlestick; F 7 44 54 $Fx.Candlestick; F 7 45 57 $Fx.Harp
-Doodad 7 47 53 'large tavern sign' 1
+Doodad 7 47 53 'tavern sign' 0
 WallLamp 7 39 51 0; WallLamp 7 43 51 0; WallCandle 7 35 55 1
 Stair 46 53 6
 foreach ($z in 6, 5) {
@@ -421,7 +421,7 @@ Window 7 2 15 $Marble
 TableRow 7 3 10 13 'bookcase'
 foreach ($x in 4, 8) { F 7 $x 16 $Fx.WoodTable; F 7 $x 15 $Fx.ChairS; F 7 $x 16 $Fx.Candlestick }
 F 7 6 18 $Fx.FlowerBowl; F 7 10 18 $Fx.IndoorPlant
-Doodad 7 12 17 'large book shop sign' 1
+Doodad 7 12 17 'book shop sign' 0
 WallCandle 7 2 17 1; WallLamp 7 6 12 0
 Stair 3 17 7
 Walls 8 2 12 12 19 $StoneWall $Ids.Cellar
