@@ -1,117 +1,219 @@
-# Generates data-otservbr-global/world/island.otbm: a small island with a two-floor
-# farmhouse, a fenced wheat field, a well and some trees. Original layout.
+# Generates data-otservbr-global/world/island.otbm: the island with the family
+# farm (two-floor house for three, kitchen, animal pen, orchard, wheat field,
+# vegetables, buried ruin, beach) and the village of Saltmeadow (tavern, supply
+# shop, smithy, scholar's house, square, dock). Names are placeholders. Original
+# layout; item IDs come from the map editor's brush files and items.xml.
 # Run from the server folder:  powershell -File docs\make_island_map.ps1
 # Running it again overwrites island.otbm, including edits made in the map editor.
 $ErrorActionPreference = 'Stop'
 
 $world = Join-Path (Split-Path $PSScriptRoot -Parent) 'data-otservbr-global\world'
 $name = 'island'
-$baseX = 32096; $baseY = 32096
-$size = 32
+$baseX = 32088; $baseY = 32088   # local 24,24 is the temple, 32112,32112
+$width = 80; $height = 48
 
-# $tiles[z]["x,y"] = list of item ids, the first one is the ground.
+# $tiles[z]["x,y"] = list of items, the first one is the ground.
 $tiles = @{ 7 = @{}; 6 = @{}; 5 = @{} }
 function Ground($z, $x, $y, $id) { $tiles[$z]["$x,$y"] = New-Object System.Collections.ArrayList; [void]$tiles[$z]["$x,$y"].Add($id) }
 function Put($z, $x, $y, $id) { [void]$tiles[$z]["$x,$y"].Add($id) }
+function Sign($x, $y, $text) { Put 7 $x $y @{ id = 2012; text = $text } }
+function GroundId($x, $y) { $t = $tiles[7]["$x,$y"]; if ($null -eq $t) { return 4597 }; return $t[0] }
+function IsSea($x, $y) { $g = GroundId $x $y; return $g -ge 4597 -and $g -le 4614 }
+function IsSand($x, $y) { return (GroundId $x $y) -eq 231 }
+function Dirt($x, $y) { Ground 7 $x $y 103 }
 
-# Sea, then a grass island around the temple at local 16,16.
-for ($x = 0; $x -lt $size; $x++) {
-	for ($y = 0; $y -lt $size; $y++) {
-		$dx = ($x - 16) / 13.5; $dy = ($y - 16) / 12.5
-		$ripple = 0
-		if ($dx * $dx + $dy * $dy + $ripple -le 1) {
-			$grass = 4515
-			if (($x * 5 + $y * 11) % 9 -eq 0) { $grass = 4517 + (($x + $y) % 5) }
-			Ground 7 $x $y $grass
+# --- land: two rounded halves joined in the middle, sand beach in the south ---
+for ($x = 0; $x -lt $width; $x++) {
+	for ($y = 0; $y -lt $height; $y++) {
+		$dy = ($y - 23.0) / 19.5
+		$farm = ($x - 23.5) / 20.0; $town = ($x - 56.5) / 21.0
+		if (($farm * $farm + $dy * $dy -le 1) -or ($town * $town + $dy * $dy -le 1)) {
+			if ($y -ge (34 + [int](($x % 11) -lt 5))) { Ground 7 $x $y 231 }
+			else {
+				$grass = 4515
+				if (($x * 5 + $y * 11) % 9 -eq 0) { $grass = 4517 + (($x + $y) % 5) }
+				Ground 7 $x $y $grass
+			}
 		} else {
 			Ground 7 $x $y (4597 + (($x * 3 + $y) % 5))
 		}
 	}
 }
 
-# Coastline: the sea border pieces (editor border id 5) on grass tiles that touch water.
-function Wet($x, $y) { $t = $tiles[7]["$x,$y"]; return ($null -eq $t) -or ($t[0] -ge 4597 -and $t[0] -le 4614) }
-for ($x = 0; $x -lt $size; $x++) {
-	for ($y = 0; $y -lt $size; $y++) {
-		if (Wet $x $y) { continue }
-		$n = Wet $x ($y - 1); $s = Wet $x ($y + 1); $w = Wet ($x - 1) $y; $e = Wet ($x + 1) $y
-		$used = @{}
-		if ($s -and $e) { Put 7 $x $y 4640; $used.s = $used.e = 1 }
-		if ($s -and $w -and -not $used.s) { Put 7 $x $y 4639; $used.s = $used.w = 1 }
-		if ($n -and $e -and -not $used.n -and -not $used.e) { Put 7 $x $y 4638; $used.n = $used.e = 1 }
-		if ($n -and $w -and -not $used.n -and -not $used.w) { Put 7 $x $y 4637; $used.n = $used.w = 1 }
-		if ($s -and -not $used.s) { Put 7 $x $y 4635 }
-		if ($w -and -not $used.w) { Put 7 $x $y 4636 }
-		if ($n -and -not $used.n) { Put 7 $x $y 4633 }
-		if ($e -and -not $used.e) { Put 7 $x $y 4634 }
-		# Corners: water only diagonally.
-		if (-not $s -and -not $e -and (Wet ($x + 1) ($y + 1))) { Put 7 $x $y 4644 }
-		if (-not $s -and -not $w -and (Wet ($x - 1) ($y + 1))) { Put 7 $x $y 4643 }
-		if (-not $n -and -not $e -and (Wet ($x + 1) ($y - 1))) { Put 7 $x $y 4642 }
-		if (-not $n -and -not $w -and (Wet ($x - 1) ($y - 1))) { Put 7 $x $y 4641 }
+# Border pieces, chosen the way the editor does it: the letters say on which
+# side of the tile the neighbouring terrain lies.
+function Edge($x, $y, $set, [scriptblock]$is) {
+	$n = & $is $x ($y - 1); $s = & $is $x ($y + 1); $w = & $is ($x - 1) $y; $e = & $is ($x + 1) $y
+	$used = @{}
+	if ($n -and $w) { Put 7 $x $y $set.dnw; $used.n = $used.w = 1 }
+	if ($n -and $e -and -not $used.n) { Put 7 $x $y $set.dne; $used.n = $used.e = 1 }
+	if ($s -and $w -and -not $used.w) { Put 7 $x $y $set.dsw; $used.s = $used.w = 1 }
+	if ($s -and $e -and -not $used.s -and -not $used.e) { Put 7 $x $y $set.dse; $used.s = $used.e = 1 }
+	if ($n -and -not $used.n) { Put 7 $x $y $set.n }
+	if ($s -and -not $used.s) { Put 7 $x $y $set.s }
+	if ($w -and -not $used.w) { Put 7 $x $y $set.w }
+	if ($e -and -not $used.e) { Put 7 $x $y $set.e }
+	if (-not $n -and -not $w -and (& $is ($x - 1) ($y - 1))) { Put 7 $x $y $set.cnw }
+	if (-not $n -and -not $e -and (& $is ($x + 1) ($y - 1))) { Put 7 $x $y $set.cne }
+	if (-not $s -and -not $w -and (& $is ($x - 1) ($y + 1))) { Put 7 $x $y $set.csw }
+	if (-not $s -and -not $e -and (& $is ($x + 1) ($y + 1))) { Put 7 $x $y $set.cse }
+}
+$rockShore = @{ n = 4633; e = 4634; s = 4635; w = 4636; cnw = 4641; cne = 4642; csw = 4643; cse = 4644; dnw = 4637; dne = 4638; dsw = 4639; dse = 4640 }
+$sandShore = @{ n = 4621; e = 4624; s = 4623; w = 4622; cnw = 4632; cne = 4631; csw = 4630; cse = 4629; dnw = 4628; dne = 4627; dsw = 4626; dse = 4625 }
+$sandEdge = @{ n = 4761; e = 4764; s = 4762; w = 4763; cnw = 4765; cne = 4766; csw = 4767; cse = 4768; dnw = 4769; dne = 4770; dsw = 4771; dse = 4772 }
+for ($x = 0; $x -lt $width; $x++) {
+	for ($y = 0; $y -lt $height; $y++) {
+		if (IsSea $x $y) { continue }
+		if (IsSand $x $y) { Edge $x $y $sandShore { param($a, $b) IsSea $a $b } }
+		else {
+			Edge $x $y $rockShore { param($a, $b) IsSea $a $b }
+			Edge $x $y $sandEdge { param($a, $b) IsSand $a $b }
+		}
 	}
 }
 
-# Farmhouse: x 8..14, y 6..11 on both floors.
-$left = 8; $right = 14; $top = 6; $bottom = 11
-foreach ($z in 7, 6) {
-	for ($x = $left; $x -le $right; $x++) {
-		for ($y = $top; $y -le $bottom; $y++) {
+# --- buildings -----------------------------------------------------------------
+# Wooden walls. A wall piece joins its neighbours to the north and west.
+function Walls($z, $l, $t, $r, $b) {
+	for ($x = $l; $x -le $r; $x++) {
+		for ($y = $t; $y -le $b; $y++) {
 			Ground $z $x $y 408
 			$wall = 0
-			if ($x -eq $left -and $y -eq $top) { $wall = 6841 }
-			elseif ($x -eq $right -and $y -eq $bottom) { $wall = 6843 }
-			elseif ($x -eq $left -and $y -eq $bottom) { $wall = 6839 }
-			elseif ($y -eq $top -or $y -eq $bottom) { $wall = 6840 }
-			elseif ($x -eq $left -or $x -eq $right) { $wall = 6839 }
-			# Windows, then the front door (ground floor only).
-			if ($wall -eq 6840 -and ($x -eq 10 -or ($x -eq 12 -and $z -eq 6))) { $wall = 7027 }
-			if ($wall -eq 6839 -and $y -eq 9) { $wall = 7028 }
-			if ($z -eq 7 -and $x -eq 11 -and $y -eq $bottom) { $wall = 6892 }
+			if ($x -eq $l -and $y -eq $t) { $wall = 6841 }
+			elseif ($x -eq $r -and $y -eq $b) { $wall = 6843 }
+			elseif ($x -eq $l -and $y -eq $b) { $wall = 6839 }
+			elseif ($y -eq $t -or $y -eq $b) { $wall = 6840; if (($x - $l) % 3 -eq 2) { $wall = 7027 } }
+			elseif ($x -eq $l -or $x -eq $r) { $wall = 6839; if (($y - $t) % 3 -eq 0) { $wall = 7028 } }
 			if ($wall) { Put $z $x $y $wall }
 		}
 	}
 }
-# Flat roof over the house.
-for ($x = $left; $x -le $right; $x++) { for ($y = $top; $y -le $bottom; $y++) { Ground 5 $x $y 1152 } }
+function Door($x, $y) {
+	$tile = $tiles[7]["$x,$y"]
+	for ($i = $tile.Count - 1; $i -ge 1; $i--) { $tile.RemoveAt($i) }
+	Put 7 $x $y 6892
+}
+function Roof($z, $l, $t, $r, $b) { for ($x = $l; $x -le $r; $x++) { for ($y = $t; $y -le $b; $y++) { Ground $z $x $y 1152 } } }
+
+# Farmhouse: x 11..22, y 9..17, two floors.
+Walls 7 11 9 22 17
+Walls 6 11 9 22 17
+foreach ($y in 10..16) { if ($y -ne 14) { Put 7 18 $y 6839; Put 6 17 $y 6839 } }
+Door 16 17
+Roof 5 11 9 22 17
 # Stairs go up to the north; the opening above them leads back down.
-Put 7 9 8 1958
-Put 6 9 8 469
-# Ground floor: table and chairs. Upper floor: two beds.
-Put 7 12 8 2317
-Put 7 13 8 2361
-Put 7 12 9 2358
-foreach ($x in 11, 13) { Put 6 $x 7 5501; Put 6 $x 8 5502 }
+Put 7 13 12 1958
+Put 6 13 12 469
+# Dining table for three.
+Put 7 15 13 2317; Put 7 16 13 2317
+Put 7 15 12 2360; Put 7 14 13 2359; Put 7 16 14 2358
+# Kitchen: oven, barrel, drawer, a counter with food.
+Put 7 21 11 2538
+Put 7 19 10 2523
+Put 7 20 10 2433
+foreach ($y in 13, 14, 15) { Put 7 21 $y 2320 }
+Put 7 21 13 3600; Put 7 21 14 3607; Put 7 21 15 3582
+Put 7 19 16 2524
+Put 7 20 16 3578
+# Upstairs: two beds for the parents, one for the child.
+foreach ($x in 14, 15) { Put 6 $x 10 2487; Put 6 $x 11 2488 }
+Put 6 20 10 738; Put 6 20 11 739
+Put 6 12 16 2433
+Put 6 21 16 2483
 
-# Paths: door to temple, temple to the field gate.
-function Dirt($x, $y) { Ground 7 $x $y 103 }
-foreach ($y in 12..16) { Dirt 11 $y }
-foreach ($x in 12..19) { Dirt $x 16 }
+# Tavern.
+Walls 7 46 7 54 14; Door 50 14; Roof 6 46 7 54 14
+foreach ($y in 9, 10, 11) { Put 7 48 $y 2320 }
+Put 7 47 8 2520; Put 7 47 9 2520
+foreach ($p in @(@(51, 9), @(51, 12))) { Put 7 $p[0] $p[1] 2317; Put 7 ($p[0] + 1) $p[1] 2359; Put 7 ($p[0] - 1) $p[1] 2361 }
+Sign 51 15 'The Salt Cask. Ale, stew and a dry chair.'
+# Supply shop.
+Walls 7 58 8 64 14; Door 61 14; Roof 6 58 8 64 14
+foreach ($x in 60, 61, 62) { Put 7 $x 12 2318 }
+Put 7 59 9 2471; Put 7 60 9 2523; Put 7 63 9 2471; Put 7 63 10 2523
+Sign 62 15 'Supplies and provisions.'
+# Scholar's house.
+Walls 7 66 11 72 16; Door 69 16; Roof 6 66 11 72 16
+foreach ($x in 67, 68, 70, 71) { Put 7 $x 12 2435 }
+Put 7 71 14 2317; Put 7 70 14 2361
+Sign 70 17 'Books lent. Questions welcome, mornings only.'
+# Smithy, door on the north side.
+Walls 7 48 23 54 29; Door 51 23; Roof 6 48 23 54 29
+Put 7 50 26 3458; Put 7 49 27 2110; Put 7 53 27 2523; Put 7 53 25 2471
+Sign 52 22 'Brann, smith. Tools mended, horses shod.'
 
-# Fenced field with rows of wheat and a gate on the west side.
-$fl = 19; $fr = 26; $ft = 12; $fb = 20
-for ($x = $fl; $x -le $fr; $x++) {
-	for ($y = $ft; $y -le $fb; $y++) {
-		Ground 7 $x $y 103
-		$fence = 0
-		if ($x -eq $fl -and $y -eq $ft) { $fence = 2171 }
-		elseif ($x -eq $fr -and $y -eq $fb) { $fence = 2173 }
-		elseif ($x -eq $fl -and $y -eq $fb) { $fence = 2172 }
-		elseif ($y -eq $ft -or $y -eq $fb) { $fence = 2174 }
-		elseif ($x -eq $fl -or $x -eq $fr) { $fence = 2172 }
-		if ($x -eq $fl -and $y -eq 16) { $fence = 0 }
-		if ($fence) { Put 7 $x $y $fence }
-		elseif ($y % 2 -eq 0 -and $y -ne 16 -and $x -gt $fl) { Put 7 $x $y (3651 + ($x % 3)) }
+# --- paths and square -----------------------------------------------------------
+foreach ($y in 18..24) { Dirt 16 $y }
+foreach ($x in 15..29) { Dirt $x 24 }
+foreach ($y in 25..33) { Dirt 24 $y }
+foreach ($y in 18..24) { Dirt 27 $y }
+foreach ($x in 27..70) { Dirt $x 18 }
+foreach ($y in 15..17) { Dirt 50 $y; Dirt 61 $y }
+Dirt 69 17
+foreach ($y in 19..22) { Dirt 51 $y }
+foreach ($y in 19..33) { Dirt 58 $y }
+foreach ($x in 55..61) { foreach ($y in 16..21) { Ground 7 $x $y 429 } }
+Put 7 56 20 1930; Put 7 57 20 1931
+foreach ($p in @(@(55, 16), @(61, 21), @(45, 17), @(65, 19))) { Put 7 $p[0] $p[1] 2108 }
+Sign 40 17 'Saltmeadow. West: the farm. South: the dock.'
+
+# --- dock: planks running out from the beach -------------------------------------
+foreach ($x in 58, 59) { foreach ($y in 34..45) { Ground 7 $x $y 408 } }
+Sign 57 34 'Saltmeadow dock.'
+Put 7 59 36 2471
+Put 7 61 43 12037; Put 7 62 43 12038
+
+# --- fenced areas -----------------------------------------------------------------
+function Fence($l, $t, $r, $b, $gateX, $gateY) {
+	for ($x = $l; $x -le $r; $x++) {
+		for ($y = $t; $y -le $b; $y++) {
+			$fence = 0
+			if ($x -eq $l -and $y -eq $t) { $fence = 2171 }
+			elseif ($x -eq $r -and $y -eq $b) { $fence = 2173 }
+			elseif ($x -eq $l -and $y -eq $b) { $fence = 2172 }
+			elseif ($y -eq $t -or $y -eq $b) { $fence = 2174 }
+			elseif ($x -eq $l -or $x -eq $r) { $fence = 2172 }
+			if ($x -eq $gateX -and $y -eq $gateY) { $fence = 0 }
+			if ($fence) { Put 7 $x $y $fence }
+		}
 	}
 }
+# Wheat field, gate on the west.
+foreach ($x in 30..39) { foreach ($y in 20..28) { Dirt $x $y } }
+foreach ($x in 31..38) { foreach ($y in 21, 22, 26) { Put 7 $x $y (3651 + (($x + $y) % 3)) } }
+Fence 30 20 39 28 30 24
+# Animal pen, gate on the east, with a trough and straw.
+Fence 7 21 14 29 14 24
+Put 7 9 23 2524
+Put 7 8 28 5484; Put 7 9 28 5485
+# Vegetable patch.
+foreach ($x in 26..30) { foreach ($y in 30..32) { Dirt $x $y; Put 7 $x $y (@(3594, 3595, 3593)[$y - 30]) } }
 
-# Well and trees.
-Put 7 16 9 1930
-Put 7 17 9 1931
-foreach ($t in @(@(6,14,3621), @(5,18,3614), @(8,22,3621), @(12,24,3682), @(18,25,3621), @(23,23,3614), @(19,6,3621), @(22,8,3614), @(14,22,3614), @(26,9,3682))) {
+# --- well, ruin, orchard, trees, flowers ------------------------------------------
+Put 7 24 14 1930; Put 7 25 14 1931
+# The buried ruin near the farm.
+foreach ($p in @(@(22, 5), @(23, 5), @(24, 5), @(26, 5), @(22, 6), @(24, 6), @(25, 6), @(23, 7), @(25, 7), @(26, 7))) { Ground 7 $p[0] $p[1] 429 }
+Put 7 22 5 2152; Put 7 26 5 2263; Put 7 23 7 2289
+# Orchard: bananas and mangoes.
+$fruit = @(5091, 5092, 5156, 5093, 5155, 5094)
+$i = 0
+foreach ($y in 10, 13, 16) { foreach ($x in 29, 32, 35) { Put 7 $x $y $fruit[$i % 6]; $i++ } }
+foreach ($t in @(@(8,16,3621), @(6,20,3614), @(9,12,3622), @(18,6,3621), @(28,6,3616), @(39,14,3621), @(9,31,3614), @(14,32,3682),
+		@(20,30,3622), @(34,31,3682), @(19,32,3621), @(42,12,3614), @(43,30,3621), @(42,22,3622), @(63,28,3614), @(68,29,3621),
+		@(74,22,3622), @(63,6,3682), @(75,17,3614), @(66,24,3626), @(43,16,3682))) {
 	Put 7 $t[0] $t[1] $t[2]
 }
+foreach ($f in @(@(12,18,3889), @(13,18,3893), @(14,18,3654), @(19,18,3654), @(20,18,3889), @(21,18,3893), @(12,19,3667), @(21,19,3667),
+		@(26,22,3893), @(21,22,3654), @(18,28,3889), @(47,15,3889), @(53,15,3893), @(67,17,3654), @(72,17,3667), @(54,22,3893), @(62,22,3889))) {
+	Put 7 $f[0] $f[1] $f[2]
+}
 
+# --- beach: palms, shells, chairs, a parasol ----------------------------------
+foreach ($p in @(@(10,35,3639), @(16,37,3640), @(31,36,3639), @(37,35,3640), @(20,40,3640), @(48,37,3639), @(66,36,3640), @(72,35,3639))) { Put 7 $p[0] $p[1] $p[2] }
+foreach ($p in @(@(13,38,5679), @(18,39,5680), @(27,40,5682), @(33,38,5681), @(29,37,5679), @(15,35,5682), @(52,39,5680), @(68,38,5679))) { Put 7 $p[0] $p[1] $p[2] }
+Put 7 23 37 620; Put 7 25 37 623; Put 7 24 37 625
+
+# --- write ---------------------------------------------------------------------
 $ms = New-Object System.IO.MemoryStream
 function Node-Start([byte]$type) { $ms.WriteByte(0xFE); Emit @($type) }
 function Node-End { $ms.WriteByte(0xFF) }
@@ -135,7 +237,12 @@ foreach ($z in 7, 6, 5) {
 		$x, $y = $key.Split(',')
 		$items = $tiles[$z][$key]
 		Node-Start 5; Emit @([byte]$x, [byte]$y); Emit @(0x09); U16 $items[0]
-		for ($i = 1; $i -lt $items.Count; $i++) { Node-Start 6; U16 $items[$i]; Node-End }
+		for ($i = 1; $i -lt $items.Count; $i++) {
+			Node-Start 6
+			if ($items[$i] -is [hashtable]) { U16 $items[$i].id; Emit @(0x06); Str $items[$i].text }
+			else { U16 $items[$i] }
+			Node-End
+		}
 		Node-End
 	}
 	Node-End
@@ -148,8 +255,27 @@ Node-Start 15; Node-End                 # waypoints
 Node-End                                # root
 
 [IO.File]::WriteAllBytes((Join-Path $world "$name.otbm"), $ms.ToArray())
-$xml = @{ 'monster' = 'monsters'; 'npc' = 'npcs'; 'house' = 'houses'; 'zones' = 'zones' }
-foreach ($k in $xml.Keys) {
-	[IO.File]::WriteAllText((Join-Path $world "$name-$k.xml"), "<?xml version=`"1.0`"?>`r`n<$($xml[$k])/>`r`n")
+foreach ($k in @(@('house', 'houses'), @('zones', 'zones'))) {
+	[IO.File]::WriteAllText((Join-Path $world "$name-$($k[0]).xml"), "<?xml version=`"1.0`"?>`r`n<$($k[1])/>`r`n")
 }
+
+# Animals: one spawn per group, offsets are from the group's centre.
+function Spawn($tag, $cx, $cy, $radius, $who) {
+	$out = "`t<$tag centerx=`"$($baseX + $cx)`" centery=`"$($baseY + $cy)`" centerz=`"7`" radius=`"$radius`">`r`n"
+	foreach ($a in $who) { $out += "`t`t<$tag name=`"$($a[0])`" x=`"$($a[1])`" y=`"$($a[2])`" z=`"7`" spawntime=`"120`" />`r`n" }
+	return $out + "`t</$tag>`r`n"
+}
+$spawns = "<?xml version=`"1.0`"?>`r`n<monsters>`r`n"
+$spawns += Spawn 'monster' 11 25 3 @(@('Farm Chicken', -2, -1), @('Farm Chicken', 1, -2), @('Farm Chicken', -1, 2), @('Farm Pig', 2, 1), @('Farm Sheep', -1, 0), @('Farm Sheep', 2, -1))
+$spawns += Spawn 'monster' 18 20 2 @(, @('Farm Dog', 0, 0))
+$spawns += Spawn 'monster' 17 15 1 @(, @('Farm Cat', 0, 0))
+$spawns += Spawn 'monster' 30 40 3 @(@('Farm Seagull', -2, 0), @('Farm Seagull', 2, -1))
+[IO.File]::WriteAllText((Join-Path $world "$name-monster.xml"), $spawns + "</monsters>`r`n")
+
+# People. The family lives in the farmhouse; the rest run the village.
+$people = "<?xml version=`"1.0`"?>`r`n<npcs>`r`n"
+foreach ($n in @(@('Mira', 20, 12), @('Tomi', 14, 15), @('Hobb', 47, 11), @('Forsena Merchant', 61, 10), @('Brann', 51, 26), @('Oren', 69, 14), @('Ada', 58, 40))) {
+	$people += Spawn 'npc' $n[1] $n[2] 1 @(, @($n[0], 0, 0))
+}
+[IO.File]::WriteAllText((Join-Path $world "$name-npc.xml"), $people + "</npcs>`r`n")
 "wrote $name.otbm ($($ms.Length) bytes) and 4 companion files in $world"
