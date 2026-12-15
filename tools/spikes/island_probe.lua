@@ -6,7 +6,9 @@ local function walk(x, y, z)
 	return t:hasProperty(CONST_PROP_BLOCKSOLID) and "blocked" or "open"
 end
 
-local doors = { ["16,17"] = true, ["50,14"] = true, ["61,14"] = true, ["69,16"] = true, ["51,23"] = true }
+-- 20,25 and 17,27 are the barn doors (road side and pen side).
+local doors = { ["16,17"] = true, ["50,14"] = true, ["61,14"] = true, ["69,16"] = true, ["51,23"] = true,
+	["20,25"] = true, ["17,27"] = true }
 
 -- Can a player walk from the temple to this spot on the ground floor?
 local function reachable(tx, ty)
@@ -32,6 +34,9 @@ local e = GlobalEvent("IslandProbe")
 function e.onStartup()
 	addEvent(function()
 		local function check(n, got, want) logger.info("PROBE {} {} {}", got == want and "PASS" or "FAIL", n, tostring(got)) end
+		local town = Town(1)
+		local temple = town and town:getTemplePosition()
+		check("town", town and string.format("%s %d,%d,%d", town:getName(), temple.x, temple.y, temple.z), "Test Island 32112,32112,7")
 		check("temple", walk(24, 24), "open")
 		check("sea", walk(1, 1), "blocked")
 		for key in pairs(doors) do
@@ -39,7 +44,7 @@ function e.onStartup()
 			check("door " .. key, walk(tonumber(x), tonumber(y)), "blocked")
 		end
 		for n, p in pairs({ kitchen = { 20, 12 }, stairs = { 13, 13 }, wheatField = { 34, 24 }, animalPen = { 11, 25 },
-			orchard = { 30, 12 }, beach = { 24, 39 }, ruin = { 24, 6 }, square = { 58, 18 }, tavern = { 50, 11 },
+			orchard = { 30, 12 }, barn = { 20, 28 }, beach = { 24, 39 }, ruin = { 24, 6 }, square = { 58, 18 }, tavern = { 50, 11 },
 			shop = { 61, 11 }, scholar = { 69, 14 }, smithy = { 51, 25 }, dockEnd = { 58, 45 } }) do
 			check(n, reachable(p[1], p[2]), true)
 		end

@@ -3,8 +3,11 @@
 # vegetables, buried ruin, beach) and the village of Saltmeadow (tavern, supply
 # shop, smithy, scholar's house, square, dock). Names are placeholders. Original
 # layout; item IDs come from the map editor's brush files and items.xml.
-# Run from the server folder:  powershell -File docs\make_island_map.ps1
-# Running it again overwrites island.otbm, including edits made in the map editor.
+# RETIRED (2026-12-15): island.otbm is now edited by hand in the map editor
+# (barn, wider roads, village clearing). Do not run this again: it would
+# overwrite those edits. It stays only as the record of how the first version
+# was built and for scripts/forsena/island_details.lua, which it generated.
+# After saving in the editor, run tools\map\fix-otbm-version.ps1.
 $ErrorActionPreference = 'Stop'
 
 $world = Join-Path (Split-Path $PSScriptRoot -Parent) 'data-otservbr-global\world'

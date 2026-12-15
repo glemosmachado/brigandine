@@ -1,21 +1,21 @@
 <?xml version="1.0"?>
 <monsters>
-	<monster centerx="32099" centery="32113" centerz="7" radius="3">
-		<monster name="Farm Chicken" x="-2" y="-1" z="7" spawntime="120" />
-		<monster name="Farm Chicken" x="1" y="-2" z="7" spawntime="120" />
-		<monster name="Farm Chicken" x="-1" y="2" z="7" spawntime="120" />
-		<monster name="Farm Pig" x="2" y="1" z="7" spawntime="120" />
-		<monster name="Farm Sheep" x="-1" y="0" z="7" spawntime="120" />
-		<monster name="Farm Sheep" x="2" y="-1" z="7" spawntime="120" />
+	<monster centerx="32105" centery="32103" centerz="7" radius="1">
+		<monster name="Farm Cat" x="0" y="0" z="7" spawntime="120" />
 	</monster>
 	<monster centerx="32106" centery="32108" centerz="7" radius="2">
 		<monster name="Farm Dog" x="0" y="0" z="7" spawntime="120" />
 	</monster>
-	<monster centerx="32105" centery="32103" centerz="7" radius="1">
-		<monster name="Farm Cat" x="0" y="0" z="7" spawntime="120" />
+	<monster centerx="32099" centery="32113" centerz="7" radius="3">
+		<monster name="Farm Chicken" x="1" y="-2" z="7" spawntime="120" />
+		<monster name="Farm Chicken" x="-2" y="-1" z="7" spawntime="120" />
+		<monster name="Farm Sheep" x="2" y="-1" z="7" spawntime="120" />
+		<monster name="Farm Sheep" x="-1" y="0" z="7" spawntime="120" />
+		<monster name="Farm Pig" x="2" y="1" z="7" spawntime="120" />
+		<monster name="Farm Chicken" x="-1" y="2" z="7" spawntime="120" />
 	</monster>
 	<monster centerx="32118" centery="32128" centerz="7" radius="3">
-		<monster name="Farm Seagull" x="-2" y="0" z="7" spawntime="120" />
 		<monster name="Farm Seagull" x="2" y="-1" z="7" spawntime="120" />
+		<monster name="Farm Seagull" x="-2" y="0" z="7" spawntime="120" />
 	</monster>
 </monsters>
