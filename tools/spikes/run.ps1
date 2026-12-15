@@ -3,7 +3,7 @@
 param(
 	[string]$Scratch = (Join-Path $env:TEMP 'forsena-spikes'),
 	[string]$MySql = 'C:\xampp\mysql\bin',
-	[string]$Map = '',
+	[string]$Map = 'blank',
 	[string]$Probe = 'probe.lua'
 )
 $ErrorActionPreference = 'Stop'
