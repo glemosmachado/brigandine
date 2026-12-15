@@ -8,7 +8,7 @@
 param(
 	[string]$Regions = (Join-Path $env:TEMP 'forsena-continent\regions.txt'),
 	[string]$Out = (Join-Path $env:TEMP 'forsena-continent\forsena-continent.otbm'),
-	[int]$Scale = 2,
+	[int]$Scale = 1,
 	[int]$BaseX = 31000,
 	[int]$BaseY = 31000,
 	[int]$SeaMargin = 12
@@ -100,7 +100,7 @@ public static class Continent {
 		// Leonia: from the northern mountains past the capital to the eastern coast.
 		new double[,] { { 510, 160 }, { 520, 185 }, { 535, 210 }, { 548, 232 }, { 560, 255 }, { 572, 270 }, { 585, 282 }, { 602, 294 } },
 	};
-	static readonly double[] RiverWidth = { 3.5, 5, 4, 4 };   // tiles
+	static readonly double[] RiverWidth = { 3.5, 5, 4, 4 };   // tiles at scale 2; at scale 1 three quarters
 	// Lakes as ellipses: centre x, y, radius x, y (screenshot pixels), tilt in degrees.
 	static readonly double[][] Lakes = {
 		new[] { 322.0, 140, 8, 4, -10 },   // Norgard: lake in the snowfields, source of its river
@@ -119,7 +119,7 @@ public static class Continent {
 		// Caerleon, east: a small massif in the eastern steppe.
 		new double[,] { { 396, 371 }, { 405, 374 }, { 414, 378 } },
 	};
-	static readonly double[] RangeWidth = { 30, 24, 34 };
+	static readonly double[] RangeWidth = { 30, 24, 34 };   // tiles at scale 2, halved per step down
 	static readonly char[] RangeKingdom = { 'C', 'C', 'C' };
 	static double SegDist(double px, double py, double ax, double ay, double bx, double by) {
 		double dx = bx - ax, dy = by - ay, t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
@@ -139,7 +139,7 @@ public static class Continent {
 				if (g[x, y] != RangeKingdom[r]) continue;
 				var p = Ranges[r];
 				// Ragged flanks: the width swells and narrows along the range.
-				double half = RangeWidth[r] / 2 * (0.35 + 0.9 * Noise(x, y, 16, 41) + 0.35 * Noise(x, y, 5, 43));
+				double half = RangeWidth[r] * scale / 4 * (0.35 + 0.9 * Noise(x, y, 16, 41) + 0.35 * Noise(x, y, 5, 43));
 				for (int i = 0; i + 1 < p.GetLength(0); i++)
 					if (SegDist(sx, sy, p[i, 0], p[i, 1], p[i + 1, 0], p[i + 1, 1]) * scale <= half) { g[x, y] = 'M'; break; }
 			}
@@ -159,7 +159,7 @@ public static class Continent {
 			for (int r = 0; r < Rivers.Length; r++) {
 				var p = Rivers[r];
 				// A gentle wobble so the banks are not ruler-straight.
-				double half = RiverWidth[r] / 2 + (Noise(x, y, 9, 7) - 0.5) * 1.5;
+				double half = Math.Max(1.6, RiverWidth[r] * Math.Max(0.75, scale / 2.0) / 2 + (Noise(x, y, 9, 7) - 0.5) * 1.5);   // never narrower than 3 tiles
 				for (int i = 0; i + 1 < p.GetLength(0); i++) {
 					double d = SegDist(sx, sy, p[i, 0], p[i, 1], p[i + 1, 0], p[i + 1, 1]) * scale;
 					if (d <= half) { g[x, y] = '.'; break; }
@@ -171,10 +171,10 @@ public static class Continent {
 
 	// A tree for this tile, or 0. No trees next to water, so shores stay walkable.
 	// How many floors a mountain tile rises: 1 everywhere on the range, 2 in its core
-	// (at least 5 tiles from the foot). The client draws the raised floors as cliffs.
+	// (at least 3 tiles from the foot). The client draws the raised floors as cliffs.
 	static int Height(char[,] g, int x, int y) {
 		if (g[x, y] != 'M') return 0;
-		for (int dx = -5; dx <= 5; dx++) for (int dy = -5; dy <= 5; dy++) {
+		for (int dx = -3; dx <= 3; dx++) for (int dy = -3; dy <= 3; dy++) {
 			int a = x + dx, b = y + dy;
 			if (a < 0 || b < 0 || a >= g.GetLength(0) || b >= g.GetLength(1) || g[a, b] != 'M') return 1;
 		}
