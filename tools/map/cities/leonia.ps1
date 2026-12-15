@@ -454,10 +454,20 @@ foreach ($x in 46..57) { if ($x % 2 -eq 0) { P 7 $x 43 $Fx.CarrotLeaves; P 7 $x 
 Doodad 7 59 43 'draw well'
 Bench 7 58 46
 
+# --- touches from the queen's city of Carlin (TibiaWiki): an outdoor chess board on
+# the plaza, a garden lake, a florist among the market stalls -----------------------
+for ($x = 28; $x -le 34; $x++) { for ($y = 36; $y -le 41; $y++) { G 7 $x $y $(if (($x + $y) % 2) { 410 } else { $Ids.WhiteMarble }) } }
+foreach ($x in 29..33) { P 7 $x 37 3541; P 7 $x 40 3535 }                       # pawns
+P 7 29 36 3543; P 7 33 36 3543; P 7 31 36 3544; P 7 29 41 3537; P 7 33 41 3537; P 7 31 41 3538
+Area 7 51 21 58 23 4597                                                         # the still pond
+foreach ($p in @(@(50, 21), @(59, 23), @(50, 23), @(59, 21))) { P 7 $p[0] $p[1] $FlowerBeds[($p[0] + $p[1]) % 2] }
+Bench 7 54 24; F 7 60 22 $Fx.CherryTree; Lamp 49 24
+foreach ($p in @(@(39, 45), @(40, 45), @(41, 45), @(43, 43))) { F 7 $p[0] $p[1] $(if ($p[0] % 2) { $Fx.FlowerBowl } else { $Fx.PottedPlant }) }
+
 # --- flowers in every spare patch of grass inside the walls ---------------------------
 for ($x = 1; $x -lt $W; $x++) { for ($y = 1; $y -lt $H; $y++) {
 	$t = Tile 7 $x $y
-	if ($t.Count -eq 1 -and $t[0] -notin 429, 409, 408, 103, 1152 -and -not $script:Reserved["7,$x,$y"]) {
+	if ($t.Count -eq 1 -and $t[0] -notin 429, 409, 410, 408, 103, 1152, 4597 -and -not $script:Reserved["7,$x,$y"]) {
 		$r = Rnd $x $y 100
 		if ($r -lt 9) { P 7 $x $y $Flowers[(Rnd $y $x $Flowers.Count)] }
 		elseif ($r -lt 12) { P 7 $x $y $FlowerBeds[$r % 2] }

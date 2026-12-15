@@ -129,11 +129,13 @@ function TableRow($z, $x1, $x2, $y, $name) {
 function TableCol($z, $x, $y1, $y2, $name) {
 	for ($y = $y1; $y -le $y2; $y++) { F $z $x $y (TablePiece $name $(if ($y -eq $y1) { 'north' } elseif ($y -eq $y2) { 'south' } else { 'vertical' })) }
 }
-# The big brown table: two rows deep, any length (the editor lays it like a carpet).
+# The big brown table: two rows deep, any length. Pieces as the editor's brush
+# lays them (checked by painting one in the editor): top row 2302/2303/2304,
+# bottom row 2305/2306/2307, left/middle/right.
 function BigTable($z, $l, $r, $t) {
 	for ($x = $l; $x -le $r; $x++) {
-		F $z $x $t $(if ($x -eq $l) { 2307 } elseif ($x -eq $r) { 2305 } else { 2306 })
-		F $z $x ($t + 1) $(if ($x -eq $l) { 2304 } elseif ($x -eq $r) { 2302 } else { 2303 })
+		F $z $x $t $(if ($x -eq $l) { 2302 } elseif ($x -eq $r) { 2304 } else { 2303 })
+		F $z $x ($t + 1) $(if ($x -eq $l) { 2305 } elseif ($x -eq $r) { 2307 } else { 2306 })
 	}
 }
 # Fences and hedges are wall brushes too.

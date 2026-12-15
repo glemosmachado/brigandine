@@ -83,6 +83,13 @@ Second pass (2026-12-15): a peaceful, pious city in the manner of Carlin and Tha
 - **Flowers:** scattered through all spare grass.
 - **Farms outside the south gate:** fenced wheat, carrot, sunflower and young-wheat fields, a blossom orchard, a stone farmstead with hay, well, cart and troughs, and a wayside shrine.
 
+Touches taken from TibiaWiki's Carlin page (Carlin is also ruled by a queen, with a castle, a church, a florist, a bakery, outdoor chess and mill boards and a lake by the depot):
+- an outdoor chess board of white and black marble on the plaza;
+- a still pond with a bench and a blossom tree beside the knights' hall;
+- a florist's stall among the market tents.
+
+The farms follow Edron's quiet Stonehome village, which has wheat fields and sheep. Sheep and chickens on the farms are still to do: they need monster spawns.
+
 Multi-tile furniture is placed with the editor's own brushes (`Doodad`, `TableRow`, `BigTable` in city-kit, read from the editor's doodads.xml, so `RME_DIR` must point at the editor). That keeps beds, benches, wardrobes, counters, bookcases and fountains whole.
 
 GM visit: `/pos 31369, 31210, 7` (castle forecourt). Open points: city and NPC names;
