@@ -54,3 +54,27 @@ river in Norgard, the great river and lake of Esgares running into the southern 
 past the capitals of New Almekia and Leonia, a watering lake on the Caerleon steppe and a
 dark lake in Iscalio. Caerleon has three mountain ranges (north ridge on the Esgares border,
 the spine of the western peninsula, an eastern massif), raised one floor (two in their core).
+
+## Cities
+
+Cities are scripts in `tools/map/cities/` (tools from `tools/map/city-kit.ps1`) that
+make-continent stamps over the terrain. To change a city, edit its script, regenerate,
+borderize and save in the editor, run fix-otbm-version, and copy the map to
+`world/custom`. Do not hand-edit city tiles in the editor: regenerating would undo it.
+
+### Leonia (first build, 2026-12-15)
+
+White marble city, 63x61 tiles at 31338,31185 inside a city wall with west, east and
+south gates; the river was rerouted to pass the east gate. Floors 4-6 above and 8-10 below.
+
+| Building | Floors | Rooms |
+|---|---|---|
+| Queen Lyonesse's castle | 4-10 | throne hall, guard room, entrance hall, kitchen; bedchamber, library, sitting room, private chapel; council hall; keep terrace; wine and store cellar; treasury; crypt of the queens |
+| Cathedral | 4-10 | nave with pews, altar, organ; choir loft; bell tower and lookout; crypt; catacombs; reliquary |
+| Temple of light | 6-7 | fountain hall with sacred statues; sisters' dormitory, head priestess's room |
+| Inn | 5-7 | tavern; six guest rooms on two floors |
+| Priests' house, scriptorium, house of healing, hall of the holy knights | 6-8 | homes, library with an archive cellar, sickbeds, knights' mess and barracks |
+| Four homes on the avenue | 6-8 | one or two floors, bedrooms upstairs, one cellar |
+
+GM visit: `/pos 31369, 31210, 7` (castle forecourt). Open points: city and NPC names,
+tapestry hanging direction to be checked in the client, item descriptions.

@@ -1,7 +1,8 @@
 # Builds the base terrain of the Forsena continent from the region grid written
 # by continent-regions.ps1: one ground per kingdom, sea along the coast, nothing
-# else. Borders are added afterwards in the map editor (Map > Borderize Map),
-# and cities, roads, mountains and rivers are built there by hand.
+# else. Cities come from tools/map/cities/*.ps1 (built with city-kit.ps1) and are
+# stamped over the terrain. Borders are added afterwards in the map editor
+# (Edit > Border Options > Borderize Map).
 #
 # Output is a draft OTBM (version 2, which Canary accepts) to open in the map
 # editor and import into the main map. It is never written over the main map.
@@ -20,6 +21,10 @@ using System;
 using System.IO;
 using System.Collections.Generic;
 public static class Continent {
+	// Tiles stamped over the terrain by the city scripts: key Key(x, y, z), value ground then items.
+	public static Dictionary<long, List<int>> Over = new Dictionary<long, List<int>>();
+	public static long Key(int x, int y, int z) { return (long)z * 4294967296L + (long)x * 65536L + y; }
+	public static int Ground(char k, int x, int y) { return Pick(k, x, y); }
 	// Ground items per region, with weights, taken from the map editor's brushes.
 	static readonly Dictionary<char, int[][]> Grounds = new Dictionary<char, int[][]> {
 		// Norgard: snow brush (mostly 799, with the patterned snow tiles mixed in).
@@ -58,7 +63,7 @@ public static class Continent {
 	};
 	// How wooded each region is: share of woodland, density inside woods, strays outside.
 	static readonly Dictionary<char, double[]> Woods = new Dictionary<char, double[]> {
-		{ 'N', new[] { 0.62, 0.30, 0.010 } },
+		{ 'N', new[] { 0.76, 0.16, 0.003 } },
 		{ 'E', new[] { 0.70, 0.30, 0.006 } },
 		{ 'A', new[] { 0.62, 0.35, 0.012 } },
 		{ 'L', new[] { 0.66, 0.25, 0.008 } },
@@ -97,8 +102,8 @@ public static class Continent {
 		new double[,] { { 455, 195 }, { 440, 215 }, { 425, 240 }, { 410, 258 }, { 392, 272 }, { 372, 290 }, { 360, 305 }, { 350, 318 }, { 342, 330 } },
 		// New Almekia: from the hills on the Esgares border past the capital to the western coast.
 		new double[,] { { 285, 215 }, { 270, 240 }, { 255, 262 }, { 240, 282 }, { 230, 292 }, { 215, 305 }, { 200, 312 }, { 175, 316 } },
-		// Leonia: from the northern mountains past the capital to the eastern coast.
-		new double[,] { { 510, 160 }, { 520, 185 }, { 535, 210 }, { 548, 232 }, { 560, 255 }, { 572, 270 }, { 585, 282 }, { 602, 294 } },
+		// Leonia: from the northern hills, bending round the east side of the capital, to the eastern coast.
+		new double[,] { { 510, 160 }, { 530, 178 }, { 556, 192 }, { 574, 208 }, { 580, 235 }, { 582, 262 }, { 590, 282 }, { 602, 294 } },
 	};
 	static readonly double[] RiverWidth = { 3.5, 5, 4, 4 };   // tiles at scale 2; at scale 1 three quarters
 	// Lakes as ellipses: centre x, y, radius x, y (screenshot pixels), tilt in degrees.
@@ -211,6 +216,12 @@ public static class Continent {
 			for (int x = 0; x < w; x++) for (int y = 0; y < h; y++) {
 				var c = col[g[x, y]];
 				double f = Tree(g, x, y, baseX + x, baseY + y) != 0 ? 0.55 : 1.0;
+				List<int> st;
+				if (Over.TryGetValue(Key(baseX + x, baseY + y, 7), out st)) {
+					f = 1.0;
+					bool grass = false; foreach (var gr in Grounds['L']) if (gr[0] == st[0]) grass = true;
+					if (!grass) c = st.Count > 1 ? new[] { 120, 120, 135 } : new[] { 225, 225, 220 };
+				}
 				b.SetPixel(x, y, System.Drawing.Color.FromArgb((int)(c[0] * f), (int)(c[1] * f), (int)(c[2] * f)));
 			}
 			foreach (var cap in Capitals) {
@@ -274,19 +285,33 @@ public static class Continent {
 		}
 		// Tile areas keyed by floor and 256x256 block.
 		var areas = new SortedDictionary<long, List<int[]>>();
-		Action<int, int, int, int, int> add = (ax, ay, z, ground, item) => {
+		Action<int, int, int, List<int>> put = (ax, ay, z, stack) => {
 			long key = (long)z * 4294967296L + (long)(ax & ~0xFF) * 65536L + (long)(ay & ~0xFF);
 			if (!areas.ContainsKey(key)) areas[key] = new List<int[]>();
-			areas[key].Add(new[] { ax, ay, ground, item });
+			var t = new List<int> { ax, ay }; t.AddRange(stack);
+			areas[key].Add(t.ToArray());
 		};
+		Action<int, int, int, int, int> add = (ax, ay, z, ground, item) => {
+			var stack = new List<int> { ground }; if (item != 0) stack.Add(item);
+			put(ax, ay, z, stack);
+		};
+		var stamped = new HashSet<long>();
 		int count = 0;
 		for (int x = 0; x < w; x++) for (int y = 0; y < h; y++) {
 			if (!near[x, y]) continue;
 			int ax = baseX + x, ay = baseY + y;
-			add(ax, ay, 7, Pick(g[x, y], ax, ay), Tree(g, x, y, ax, ay));
+			long k7 = Key(ax, ay, 7);
+			if (Over.ContainsKey(k7)) { put(ax, ay, 7, Over[k7]); stamped.Add(k7); }
+			else add(ax, ay, 7, Pick(g[x, y], ax, ay), Tree(g, x, y, ax, ay));
 			int height = Height(g, x, y);
 			for (int f = 1; f <= height; f++) add(ax, ay, 7 - f, 1128, 0);
 			count++;
+		}
+		// City tiles on other floors, or outside the coastal band.
+		foreach (var kv in Over) {
+			if (stamped.Contains(kv.Key)) continue;
+			int z = (int)(kv.Key / 4294967296L); long rest = kv.Key % 4294967296L;
+			put((int)(rest / 65536L), (int)(rest % 65536L), z, kv.Value);
 		}
 		ms = new MemoryStream();
 		ms.Write(new byte[] { 0, 0, 0, 0 }, 0, 4);
@@ -304,7 +329,7 @@ public static class Continent {
 			Start(4); U16(bx); U16(by); Emit((byte)z);
 			foreach (var t in kv.Value) {
 				Start(5); Emit((byte)(t[0] - bx)); Emit((byte)(t[1] - by)); Emit(0x09); U16(t[2]);
-				if (t[3] != 0) { Start(6); U16(t[3]); End(); }
+				for (int i = 3; i < t.Length; i++) { Start(6); U16(t[i]); End(); }
 				End();
 			}
 			End();
@@ -321,6 +346,8 @@ public static class Continent {
 $grid = [Continent]::Load((Resolve-Path $Regions), $Scale)
 [Continent]::RaiseMountains($grid, $Scale)
 [Continent]::CarveWater($grid, $Scale)
+. (Join-Path $PSScriptRoot 'city-kit.ps1')
+foreach ($city in Get-ChildItem (Join-Path $PSScriptRoot 'cities') -Filter *.ps1) { . $city.FullName }
 $name = [IO.Path]::GetFileNameWithoutExtension($Out)
 New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
 $n = [Continent]::Write($grid, $Out, $BaseX, $BaseY, $SeaMargin, $name)

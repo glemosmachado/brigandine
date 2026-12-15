@@ -77,6 +77,12 @@ function e.onStartup()
 		local function ground(x, y, z) local t = Tile(Position(x, y, z)) return t and t:getGround() and t:getGround():getId() or 0 end
 		check("esgaresCapital", ground(31243, 31201, 7) ~= 0, true)
 		check("caerleonPeak", ground(31245, 31349, 6), 1128)
+		-- Leonia: castle stairs from the guard room to the royal floor, the cellar and the crypt.
+		check("leoniaStairsUp", Tile(Position(31358, 31201, 7)):hasFlag(TILESTATE_FLOORCHANGE_NORTH), true)
+		check("leoniaStairsTop", Tile(Position(31358, 31201, 6)):hasFlag(TILESTATE_FLOORCHANGE_DOWN), true)
+		check("leoniaCellar", Tile(Position(31380, 31201, 7)):hasFlag(TILESTATE_FLOORCHANGE_DOWN), true)
+		check("leoniaCrypt", ground(31370, 31200, 10) ~= 0, true)
+		check("leoniaKeepTerrace", ground(31364, 31195, 4) ~= 0, true)
 		logger.info("PROBE DONE")	end, 4000)
 	return true
 end
