@@ -107,7 +107,7 @@ function e.onStartup()
 			if c:getName() == "Training Machine" then trainers = trainers + 1 end
 		end
 		check("leoniaGymTrainers", trainers, 4)
-for name, d in pairs({ leoniaPostDoor = { Position(31328, 31236, 7), 1672 }, leoniaStableDoor = { Position(31325, 31224, 7), 6252 }, leoniaPaddockGate = { Position(31328, 31230, 7), 2179 }, leoniaMailbox = { Position(31326, 31235, 7), 3501 }, leoniaSmithyAnvil = { Position(31335, 31240, 7), 3458 }, leoniaSmithyDoor = { Position(31335, 31237, 7), 1672 } }) do
+for name, d in pairs({ leoniaPostDoor = { Position(31328, 31236, 7), 1672 }, leoniaStableDoor = { Position(31325, 31224, 7), 6252 }, leoniaPaddockGate = { Position(31328, 31230, 7), 2179 }, leoniaMailbox = { Position(31326, 31235, 7), 3501 }, leoniaSmithyAnvil = { Position(31335, 31240, 7), 3458 }, leoniaSmithyDoor = { Position(31335, 31237, 7), 1672 }, leoniaMillstone = { Position(31331, 31249, 7), 1943 }, leoniaMillDoor = { Position(31336, 31252, 7), 6249 }, leoniaWheatGate = { Position(31340, 31252, 7), 2177 } }) do
 	local t = Tile(d[1])
 	check(name, t ~= nil and t:getItemById(d[2]) ~= nil, true)
 end

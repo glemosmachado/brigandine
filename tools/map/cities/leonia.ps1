@@ -13,7 +13,10 @@
 #   centre     garden plaza: four flower beds, marble fountain, the first queen's
 #              statue, market tents; cathedral (west), temple of light (east)
 #   south      the avenue between the west and east gates: shops and the inn
-#   outside    wheat, carrot and sunflower fields, an orchard and a farmstead
+#   outside    south: wheat, carrot and sunflower fields, an orchard, a farmstead and
+#              the mill (wheat -> flour -> the bakery's ovens); west: the road, post
+#              house, smithy and the queen's stable; east: the pilgrims' maze and the
+#              knights' training hall. Each gate flies Leonia's white-and-blue banner.
 #
 # Multi-tile furniture comes from the map editor's own doodad brushes (Doodad,
 # TableRow, BigTable in city-kit.ps1) so every piece is complete.
@@ -597,6 +600,21 @@ foreach ($x in 38..46) { foreach ($y in 73, 74) { if (-not ($x -eq 42 -and $y -e
 	P 7 $x $y 102; P 7 $x $y 6226 } } }
 foreach ($x in 37, 47) { P 7 $x 73 108; P 7 $x 74 109 }                          # bushes close the bed
 Bench 7 44 74
+# The mill beside the wheat field, as Thais has its mill by the bakery: the wheat is
+# carried through the field's west gate, ground on the millstone (wheat on the stone
+# gives flour, data-otservbr-global/scripts/actions/other/baking.lua) and taken up
+# to the ovens in the city.
+Area 7 -11 61 0 72 11711
+Area 7 -1 67 1 67 $Fx.Dirt; Door 7 2 67 $Fence; KeepFree 7 1 67; KeepFree 7 3 67
+Walls 7 -9 62 -2 70 $StoneWall $Ids.Wood
+Roof 6 -9 62 -2 70
+Door 7 -2 67 $StoneWall; KeepFree 7 -3 67; KeepFree 7 -1 67
+Window 7 -5 70 $StoneWall
+Doodad 7 -7 64 'horizontal mill'
+foreach ($p in @(@(-4, 63), @(-3, 63), @(-3, 64))) { F 7 $p[0] $p[1] $Fx.Hay }
+F 7 -8 69 $Fx.Crate; F 7 -7 69 $Fx.Crate; F 7 -3 69 $Fx.Barrel; F 7 -8 67 $Fx.Trough
+P 7 -6 67 3605; P 7 -6 68 3603                                                  # a bunch of wheat, a bag of flour
+WallLamp 7 -5 62 0; WallCandle 7 -9 65 1
 
 # Farm animals (the island's harmless ones): hens and sheep in the yard, a pig by
 # the trough, the farm dog at the gate, a cat asleep in the farmhouse.
