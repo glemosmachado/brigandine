@@ -57,7 +57,7 @@ function Coffin($z, $x, $y, $rose) { Doodad $z $x $y "stone coffin ($rose rose)"
 
 # A house shell: walls on every floor, the roof, the street door, windows and the
 # stairs. Furniture is laid by hand for each house.
-function House($l, $t, $r, $b, $doorX, $doorY, [int]$floors, $floor = $Ids.Wood) {
+function House([int]$l, [int]$t, [int]$r, [int]$b, [int]$doorX, [int]$doorY, [int]$floors, $floor = $Ids.Wood) {
 	foreach ($i in 0..($floors - 1)) { Walls (7 - $i) $l $t $r $b $Marble $floor }
 	Roof (7 - $floors) $l $t $r $b
 	Door 7 $doorX $doorY $Marble
@@ -500,13 +500,42 @@ F 7 65 59 $Fx.Trough; F 7 73 59 $Fx.Barrel; F 7 73 58 $Fx.Crate
 P 7 68 59 15710; P 7 70 59 15710                                                # target dummies
 foreach ($p in @(@(66, 55), @(66, 58), @(72, 55), @(72, 58))) { Spawn 7 $p[0] $p[1] 1 'Training Machine' }
 
+# --- outside the west gate: the road out, the post house and the queen's stable -------
+# Pilgrims arrive by the west road; letters leave by it, and the riders who carry them
+# keep their horses in a paddock across the road.
+Area 7 -17 33 -1 59 $Ids.Grass
+Area 7 -17 47 -1 49 $Ids.Street                                                 # the west road
+foreach ($x in -4, -12) { Lamp $x 46; Lamp $x 50 }
+# The post house, south of the road: a counter, sorting desk, sacks of parcels.
+House -14 51 -6 57 -10 51 1
+Window 7 -14 54 $Marble; Window 7 -6 54 $Marble
+P 7 -12 50 3501                                                                 # mailbox by the door
+TableRow 7 -13 -11 53 'wooden counter'; TableRow 7 -9 -7 53 'wooden counter'
+P 7 -12 53 3505; P 7 -8 53 3503; P 7 -7 53 140                                 # a letter and parcels waiting
+F 7 -10 56 $Fx.SquareTable; F 7 -11 56 $Fx.ChairE; F 7 -10 56 $Fx.Candlestick; P 7 -10 56 3505
+F 7 -13 56 $Fx.Crate; F 7 -12 56 $Fx.Crate; F 7 -7 56 $Fx.Chest; F 7 -8 56 $Fx.PottedPlant
+WallCandle 7 -14 56 1; WallLamp 7 -8 51 0
+# The stable, north of the road: a fenced paddock, a stone shed with hay, two troughs.
+Ring 7 -17 34 -3 45 $Fence; Door 7 -10 45 $Fence; KeepFree 7 -10 44
+Walls 7 -16 35 -11 39 $StoneWall $Ids.Wood
+Roof 6 -16 35 -11 39
+Door 7 -13 39 $StoneWall; KeepFree 7 -13 40; KeepFree 7 -13 38
+foreach ($p in @(@(-15, 36), @(-14, 36), @(-15, 37), @(-12, 36), @(-12, 37))) { F 7 $p[0] $p[1] $(if (($p[0] + $p[1]) % 2) { $Fx.Hay } else { $Fx.HayLow }) }
+F 7 -15 38 $Fx.Barrel; WallLamp 7 -14 35 0
+foreach ($p in @(@(-7, 37), @(-5, 41))) { F 7 $p[0] $p[1] $Fx.Trough }
+foreach ($p in @(@(-8, 43), @(-5, 38), @(-9, 41))) { F 7 $p[0] $p[1] $Fx.Straw }
+Spawn 7 -7 41 2 'Stable Horse' 'Grey Stable Horse' 'Stable Horse'
+
+# --- rabbits in the pilgrims' maze, nibbling the flowers ------------------------------
+Spawn 7 65 31 1 'Garden Rabbit'; Spawn 7 75 31 1 'Garden Rabbit'
+
 # --- flowers in every spare patch of grass inside the walls ---------------------------
 for ($x = 1; $x -lt $W; $x++) { for ($y = 1; $y -lt $H; $y++) {
 	$t = Tile 7 $x $y
 	if ($t.Count -eq 1 -and $t[0] -notin 429, 409, 410, 408, 103, 1152, 4597 -and -not $script:Reserved["7,$x,$y"]) {
 		$r = Rnd $x $y 100
-		if ($r -lt 9) { P 7 $x $y $Flowers[(Rnd $y $x $Flowers.Count)] }
-		elseif ($r -lt 12) { P 7 $x $y $FlowerBeds[$r % 2] }
+		if ($r -lt 15) { P 7 $x $y $Flowers[(Rnd $y $x $Flowers.Count)] }
+		elseif ($r -lt 20) { P 7 $x $y $FlowerBeds[$r % 2] }
 	}
 } }
 

@@ -37,3 +37,7 @@ animal("Farm Sheep", 14, 5991, 58, 20)
 animal("Farm Dog", 32, 5971, 62, 20)
 animal("Farm Cat", 276, 286, 62, 20)
 animal("Farm Seagull", 223, 6076, 160, 20)
+-- Stock values from the removed mammals/brown_horse, grey_horse and rabbit files.
+animal("Stable Horse", 436, 0, 124, 75)
+animal("Grey Stable Horse", 434, 0, 124, 75)
+animal("Garden Rabbit", 74, 6017, 90, 15)

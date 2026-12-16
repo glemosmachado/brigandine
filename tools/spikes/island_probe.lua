@@ -107,6 +107,15 @@ function e.onStartup()
 			if c:getName() == "Training Machine" then trainers = trainers + 1 end
 		end
 		check("leoniaGymTrainers", trainers, 4)
+for name, d in pairs({ leoniaPostDoor = { Position(31328, 31236, 7), 1672 }, leoniaStableDoor = { Position(31325, 31224, 7), 6252 }, leoniaPaddockGate = { Position(31328, 31230, 7), 2179 }, leoniaMailbox = { Position(31326, 31235, 7), 3501 } }) do
+	local t = Tile(d[1])
+	check(name, t ~= nil and t:getItemById(d[2]) ~= nil, true)
+end
+local horses = 0
+for _, c in ipairs(Game.getSpectators(Position(31331, 31226, 7), false, false, 8, 8, 8, 8)) do
+	if c:getName():find("Stable Horse") then horses = horses + 1 end
+end
+check("leoniaStableHorses", horses, 3)
 		logger.info("PROBE DONE")	end, 4000)
 	return true
 end
