@@ -526,6 +526,14 @@ foreach ($p in @(@(-7, 37), @(-5, 41))) { F 7 $p[0] $p[1] $Fx.Trough }
 foreach ($p in @(@(-8, 43), @(-5, 38), @(-9, 41))) { F 7 $p[0] $p[1] $Fx.Straw }
 Spawn 7 -7 41 2 'Stable Horse' 'Grey Stable Horse' 'Stable Horse'
 
+# The smithy beside the gate, as Thais keeps its blacksmith by the west gate: a lit
+# forge, an anvil, a whetstone and a barrel of water to quench the iron. In a land at
+# peace it shoes the stable's horses and mends ploughs more than it makes swords.
+House -5 52 -1 57 -3 52 1 $Ids.Street
+F 7 -4 53 $Fx.CoalBasin; P 7 -3 55 3458; P 7 -2 56 15826
+F 7 -4 56 $Fx.Barrel; F 7 -2 53 $Fx.Crate; F 7 -4 55 $Fx.Crate
+Window 7 -1 55 $Marble
+
 # --- rabbits in the pilgrims' maze, nibbling the flowers ------------------------------
 Spawn 7 65 31 1 'Garden Rabbit'; Spawn 7 75 31 1 'Garden Rabbit'
 
@@ -597,5 +605,14 @@ Spawn 7 24 81 3 'Farm Sheep' 'Farm Sheep' 'Farm Sheep'
 Spawn 7 19 83 1 'Farm Pig'
 Spawn 7 27 75 1 'Farm Dog'
 Spawn 7 21 67 1 'Farm Cat'
+
+
+# --- the gates: banners on the wall and a brazier each side outside ------------------
+# Leonia's white-and-blue banner hangs on the wall face either side of each gate: on
+# the east and south walls it faces arriving travellers, on the west wall the avenue.
+foreach ($y in 46, 50) { Doodad 7 0 $y 'banner3' 1; Doodad 7 62 $y 'banner3' 1 }
+foreach ($x in 29, 33) { Doodad 7 $x 60 'banner3' 0 }
+foreach ($p in @(@(-2, 46), @(-2, 50), @(64, 46), @(64, 50), @(28, 61), @(34, 61))) { P 7 $p[0] $p[1] $Fx.CoalBasin }
+
 
 Complete-City
